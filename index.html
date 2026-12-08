@@ -673,6 +673,11 @@ table.mk .btn{padding:4px 8px;font-size:12px}
 .sched li.me{border:1px solid var(--gold-2)}
 @media (max-width:720px){.prez{grid-template-columns:1fr}.inter ul{columns:1}.clubs-grid{grid-template-columns:1fr 1fr;padding:12px}}
 
+/* Trajectoires de carrière : évolution d'intersaison, fiche joueur (estimation, profil, historique). */
+.ev.up{color:var(--good)}.ev.dn{color:var(--bad)}
+.traj{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 6px;font-size:13px;color:var(--muted)}.traj b{color:var(--text)}
+table.mk.hist{font-size:12.5px}table.mk.hist td small{display:block;font-size:11px;color:var(--muted);white-space:normal;max-width:160px}
+
 </style>
 </head>
 <body>
@@ -832,6 +837,7 @@ table.mk .btn{padding:4px 8px;font-size:12px}
     <div class="bars" id="dlgBars"></div>
     <p class="just" id="dlgJust"></p>
     <p id="dlgTeam" style="color:var(--muted);font-size:14px"></p>
+    <div id="dlgHist"></div>
   </div>
 </div>
 
@@ -8102,6 +8108,14 @@ table.mk .btn{padding:4px 8px;font-size:12px}
   ];
 
   // src/engine/rng.js
+  function seedFrom(s) {
+    let h = 2166136261;
+    for (const c of String(s)) {
+      h ^= c.charCodeAt(0);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
   function rngHelpers(rnd2) {
     rnd2 = rnd2 || Math.random;
     const rint2 = (a, b) => a + Math.floor(rnd2() * (b - a + 1));
@@ -8955,6 +8969,144 @@ table.mk .btn{padding:4px 8px;font-size:12px}
     let r = g.next();
     while (!r.done) r = g.next();
     return r.value;
+  }
+
+  // src/engine/career.js
+  var ATTR = ["pui", "vit", "tec", "def", "pie", "men"];
+  var clampN2 = (lo, hi, v) => Math.max(lo, Math.min(hi, v));
+  function newTraits(rnd2, bonus) {
+    const { gauss, rint: rint2 } = rngHelpers(rnd2);
+    return { dev: Math.round(clampN2(0.6, 1.4, gauss(1 + (bonus || 0), 0.18)) * 100) / 100, peak: rint2(-2, 2), frag: Math.round(clampN2(0.5, 1.8, gauss(1, 0.3)) * 100) / 100 };
+  }
+  var TR0 = { dev: 1, peak: 0, frag: 1 };
+  var traitsOf = (p) => p.tr || TR0;
+  function potential(ovr, age, rnd2) {
+    const { rint: rint2 } = rngHelpers(rnd2);
+    return age <= 21 ? ovr + rint2(6, 14) : age <= 23 ? ovr + rint2(4, 10) : age <= 25 ? ovr + rint2(2, 6) : age <= 27 ? ovr + rint2(0, 3) : ovr;
+  }
+  function youthFor(prestige, rnd2) {
+    const { rint: rint2 } = rngHelpers(rnd2);
+    const age = rint2(18, 21), ovr = rint2(60, 68) + (prestige >= 4 ? 2 : 0) - (age <= 19 ? 2 : 0);
+    const gem = rnd2() < 0.1;
+    return { age, ovr, pot: ovr + rint2(12, 24) + (gem ? rint2(8, 14) : 0), gem, tr: newTraits(rnd2, prestige >= 5 ? 0.05 : 0) };
+  }
+  function ageCurve(age) {
+    const T = { 18: 5, 19: 4.5, 20: 4, 21: 3.4, 22: 2.8, 23: 2.2, 24: 1.7, 25: 1.2, 26: 0.8, 27: 0.4, 28: 0.1, 29: -0.2, 30: -0.6, 31: -1.1, 32: -1.7, 33: -2.4, 34: -3.1, 35: -3.8 };
+    return age <= 18 ? 5 : age >= 36 ? -4.5 : T[age];
+  }
+  var FULL_MIN = 1500;
+  function seasonDelta(p, se, rnd2) {
+    const { gauss } = rngHelpers(rnd2);
+    const tr = traitsOf(p), s = se || {};
+    const play = clampN2(0, 1.2, Math.max((s.min || 0) / FULL_MIN, p.age <= 23 ? 0.7 : 0)), note = s.note || 6;
+    const base = ageCurve(p.age - tr.peak);
+    const why = [];
+    let x;
+    if (base > 0) {
+      const perf = 1 + clampN2(-0.3, 0.4, (note - 6.2) * 0.25), env = (s.lvl || 74) >= 78 ? 1.1 : 1;
+      x = base * tr.dev * (0.35 + 0.65 * play) * perf * env;
+      if (s.weeks) x *= Math.max(0.3, 1 - s.weeks / 30);
+      if (play < 0.3) why.push("peu de temps de jeu");
+      else if (play >= 0.8) why.push("saison pleine");
+      if (note >= 7) why.push("très bonnes notes");
+      else if (note < 5.5 && play >= 0.3) why.push("notes faibles");
+      if (s.weeks >= 8) why.push("longue blessure");
+      const room = Math.max(0, (p.pot || p.ovr) - p.ovr);
+      if (x > room) {
+        x = room;
+        if (room <= 1) why.push("au sommet de son potentiel");
+      }
+    } else {
+      x = base * (1 + (tr.frag - 1) * 0.3) * (1 - 0.25 * play);
+      if (play >= 0.6) why.push("entretenu par la compétition");
+      if (s.weeks >= 8) {
+        x -= 1;
+        why.push("longue blessure");
+      }
+    }
+    x += gauss(0, 0.7);
+    const d = Math.floor(x) + (rnd2() < x - Math.floor(x) ? 1 : 0);
+    return { d, why };
+  }
+  function applyDelta(p, d, rnd2) {
+    const { rint: rint2 } = rngHelpers(rnd2);
+    const a = p.age;
+    const prev = p.ovr;
+    p.ovr = clampN2(50, 96, p.ovr + d);
+    const real = p.ovr - prev;
+    const tw = {
+      pui: a <= 23 && rnd2() < 0.5 ? 1 : a >= 33 && rnd2() < 0.6 ? -1 : 0,
+      vit: a <= 22 && rnd2() < 0.5 ? 1 : a >= 30 && rnd2() < 0.7 ? -1 : 0,
+      tec: a <= 24 && rnd2() < 0.5 ? 1 : 0,
+      def: a <= 25 && rnd2() < 0.3 ? 1 : 0,
+      pie: a <= 26 && rnd2() < 0.3 ? 1 : 0,
+      men: a <= 27 && rnd2() < 0.5 ? 1 : a >= 33 && rnd2() < 0.3 ? 1 : 0
+    };
+    ATTR.forEach((k) => {
+      if (typeof p[k] === "number") p[k] = clampN2(20, 99, p[k] + real + tw[k] + (rnd2() < 0.15 ? rint2(-1, 1) : 0));
+    });
+    p._spec = null;
+    return real;
+  }
+  function ageOne(p, se, rnd2) {
+    const r = seasonDelta(p, se, rnd2);
+    if (p.age <= 25 && (se && se.note || 0) >= 6.8 && rnd2() < 0.08 * traitsOf(p).dev) {
+      p.pot = (p.pot || p.ovr) + rngHelpers(rnd2).rint(1, 3);
+      r.why.push("plafond revu à la hausse");
+    }
+    r.d = applyDelta(p, r.d, rnd2);
+    if (p.pot && p.ovr > p.pot) p.pot = p.ovr;
+    p.age++;
+    return r;
+  }
+  function retires(p, rnd2) {
+    const tr = traitsOf(p), a = p.age;
+    if (a >= 37) return true;
+    if (a < 33) return false;
+    const base = a >= 35 ? 0.6 : a >= 34 ? p.ovr < 76 ? 0.5 : 0.15 : p.ovr < 68 ? 0.5 : 0.05;
+    return rnd2() < clampN2(0, 1, base + (tr.frag >= 1.4 ? 0.2 : 0));
+  }
+  var INJ = [
+    ["contusion", "entorse de la cheville", "lésion musculaire légère", "commotion (protocole)"],
+    ["ischio-jambiers", "épaule", "côtes fêlées", "entorse du genou"],
+    ["fracture de la main", "ligaments de la cheville", "déchirure du mollet", "déchirure des pectoraux"],
+    ["ligaments croisés du genou", "rupture du tendon d'Achille", "fracture de la jambe"]
+  ];
+  function injuryRoll(p, o, rnd2) {
+    const { rint: rint2, pickOne: pickOne2 } = rngHelpers(rnd2);
+    const tr = traitsOf(p), fit = o && o.fit !== void 0 ? o.fit : 100, min = o && o.min !== void 0 ? o.min : 80;
+    const pr = 0.03 * (1 + (100 - fit) / 100) * tr.frag * (p.age >= 32 ? 1.15 : 1) * (min < 20 ? 0.5 : 1);
+    if (rnd2() >= pr) return null;
+    const r = rnd2(), grade = r < 0.55 ? 0 : r < 0.85 ? 1 : r < 0.96 ? 2 : 3;
+    const d = grade === 0 ? rint2(1, 2) : grade === 1 ? rint2(3, 6) : grade === 2 ? rint2(8, 14) : rint2(16, 30);
+    return { d, label: pickOne2(INJ[grade]), grade };
+  }
+  function aftermath(p, inj, rnd2) {
+    if (!inj || inj.grade < 2 || p.age < 29) return null;
+    const k = rnd2() < 0.6 ? "vit" : "pui";
+    p[k] = clampN2(20, 99, p[k] - 1);
+    p._spec = null;
+    return k;
+  }
+  var carryInjury = (d) => Math.max(0, (d || 0) - 10);
+  function scoutRange(p) {
+    if (p.age >= 28 || !p.pot) return null;
+    const w = p.age <= 21 ? 6 : p.age <= 24 ? 4 : 3;
+    const bias = seedFrom(p.key || p.name || "") % (2 * w + 1) - w;
+    const c = p.pot + Math.round(bias / 2);
+    return [Math.max(p.ovr, c - w), Math.min(99, c + w)];
+  }
+  function profileWords(p, seasons) {
+    const tr = traitsOf(p), w = [];
+    if (tr.peak <= -2) w.push("précoce");
+    else if (tr.peak >= 2) w.push("tardif");
+    if (tr.dev >= 1.2) w.push("gros travailleur");
+    else if (tr.dev <= 0.8) w.push("progression lente");
+    if ((seasons || 0) >= 2) {
+      if (tr.frag >= 1.35) w.push("fragile");
+      else if (tr.frag <= 0.7) w.push("increvable");
+    }
+    return w;
   }
 
   // .build/entry.js
@@ -10417,6 +10569,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   };
   var comment = (e) => {
     if (e.type === "dec") return `<em>${esc(e.txt || "")}</em>`;
+    if (e.type === "inj" && e.txt) return esc(e.txt);
     const tpl = pickOne(COM[e.type === "ptouch" && e.zone === "22" ? "ptouch22" : e.type] || ["{w}"]);
     return esc(tpl.replace("{w}", e.who || "").replace("{o}", e.out || "").replace("{a}", e.assist ? ` après une passe de ${e.assist}` : "").replace("{A}", e.assist ? ` Passe décisive de ${e.assist}.` : ""));
   };
@@ -11244,7 +11397,6 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   var ageF = (a) => a <= 23 ? 1.3 : a <= 29 ? 1 : a <= 31 ? 0.7 : 0.4;
   var wage = (p) => p.sal || Math.max(0.05, Math.round(price(p) * (p.age <= 22 ? 0.06 : p.age <= 24 ? 0.08 : 0.1) * 100) / 100);
   var fmtK = (v) => v >= 1 ? fmtM(Math.round(v * 10) / 10) : `${Math.round(v * 1e3)} k€`;
-  var potential = (ovr, age) => age <= 21 ? ovr + rint(6, 14) : age <= 23 ? ovr + rint(4, 10) : age <= 25 ? ovr + rint(2, 6) : age <= 27 ? ovr + rint(0, 3) : ovr;
   var endYear = () => CS && CS.s ? CS.s.yr + 1 : 2027;
   var myCode = () => CS && CS.club;
   var clubName = () => CS && CS.club && CS.u.clubs[CS.club] ? CS.u.clubs[CS.club].name : "Mon club";
@@ -11255,7 +11407,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   var cNatTag = (p) => `<span class="natc" style="--nc:${NATCOLOR(p.nat)}"><i></i>${esc(p.nat)}</span>`;
   var stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
   var dayLabel = (d) => d < ROUNDS ? `${d + 1}${d === 0 ? "re" : "e"} journée` : RLABEL[d - ROUNDS] || "Fin de saison";
-  var SF = ["k", "n", "name", "nat", "caps", "ovr", "pui", "vit", "tec", "def", "pie", "men", "age", "contrat", "cc", "pot", "gen", "hl0", "just0", "next", "listed", "sal", "ref", "noext", "unhappy", "arr"];
+  var SF = ["k", "n", "name", "nat", "caps", "ovr", "pui", "vit", "tec", "def", "pie", "men", "age", "contrat", "cc", "pot", "gen", "hl0", "just0", "next", "listed", "sal", "ref", "noext", "unhappy", "arr", "tr", "hist", "last", "injn"];
   function genName() {
     return pickOne(FIRST) + " " + pickOne(LAST);
   }
@@ -11263,7 +11415,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const base = { 1: [84, 52, 68, 74, 18, 70], 2: [80, 62, 74, 76, 22, 72], 3: [84, 52, 68, 74, 18, 70], 4: [84, 58, 70, 78, 20, 72], 5: [84, 58, 70, 78, 20, 72], 6: [82, 70, 72, 80, 25, 74], 7: [80, 72, 72, 82, 25, 74], 8: [84, 70, 74, 78, 25, 74], 9: [64, 78, 80, 70, 76, 74], 10: [64, 74, 80, 70, 84, 76], 11: [74, 88, 76, 68, 45, 68], 12: [80, 78, 76, 76, 45, 72], 13: [78, 80, 76, 76, 45, 72], 14: [74, 88, 76, 68, 45, 68], 15: [70, 82, 78, 72, 80, 72] }[n];
     const d = ovr - 74, st2 = (k) => Math.max(30, Math.min(97, base[k] + d + rint(-4, 4)));
     CS.u.gen++;
-    return { k: "GEN|" + CS.u.gen, n, name: genName(), nat: "FRA", caps: 0, ovr, pui: st2(0), vit: st2(1), tec: st2(2), def: st2(3), pie: st2(4), men: st2(5), age, contrat: yr + rint(1, 3), cc, pot: potential(ovr, age), gen: 1, hl0: age <= 21 ? "Formé au club, lancé dans le grand bain cette saison." : "Joueur de l'effectif professionnel.", just0: "Joueur généré par le jeu (jeune de l'académie ou effectif de promu) : note indicative." };
+    return { k: "GEN|" + CS.u.gen, n, name: genName(), nat: "FRA", caps: 0, ovr, pui: st2(0), vit: st2(1), tec: st2(2), def: st2(3), pie: st2(4), men: st2(5), age, contrat: yr + rint(1, 3), cc, pot: potential(ovr, age, rnd), tr: newTraits(rnd), hist: [], gen: 1, hl0: age <= 21 ? "Formé au club, lancé dans le grand bain cette saison." : "Joueur de l'effectif professionnel.", just0: "Joueur généré par le jeu (jeune de l'académie ou effectif de promu) : note indicative." };
   }
   function genSquad(cc, lvl, yr) {
     const out = [];
@@ -11280,7 +11432,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const pl = [], clubs = {};
     CSTAT.forEach((s, k) => {
       const b = s.src;
-      pl.push({ k, n: b.n, name: b.name, nat: s.nat, caps: b.caps || 0, ovr: b.ovr, pui: b.pui, vit: b.vit, tec: b.tec, def: b.def, pie: b.pie, men: b.men, age: s.age, contrat: s.contrat, cc: s.club0, pot: potential(b.ovr, s.age) });
+      pl.push({ k, n: b.n, name: b.name, nat: s.nat, caps: b.caps || 0, ovr: b.ovr, pui: b.pui, vit: b.vit, tec: b.tec, def: b.def, pie: b.pie, men: b.men, age: s.age, contrat: s.contrat, cc: s.club0, pot: potential(b.ovr, s.age, rnd), tr: newTraits(rnd), hist: [] });
     });
     CLUBMAP.forEach((c) => clubs[c.code] = { code: c.code, name: c.club, color: c.color, stade: c.stade, ville: c.ville, prestige: c.prestige, budget: c.budget, bilan: c.bilan || "", cap: 0, cash: Math.round(c.budget * 0.06 * 10) / 10, palm: [] });
     return { pl, clubs, gen: 0 };
@@ -11291,6 +11443,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     CS.u.pl.forEach((p, i) => {
       const s = CSTAT.get(p.k), src = s ? s.src : null, cl2 = CS.u.clubs[p.cc];
       Object.assign(p, { key: p.k, code: p.nat, color: cl2 ? cl2.color : "#8d9aa8", club: cl2 ? cl2.name : p.cc === "FA" ? "Sans club" : p.cc, team: cl2 ? cl2.name : "", photo: src && src.photo || void 0, hl: p.hl0 || src && src.hl || "", just: p.just0 || src && src.just || "", _id: "c" + i, _spec: null });
+      if (!p.tr) p.tr = newTraits(rnd);
+      if (!p.hist) p.hist = [];
       CP.push(p);
       CU.set(p.k, p);
     });
@@ -11497,12 +11651,27 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function clubLineup() {
     return buildLineup(clubPlayers(), CS.sq, (p) => p.ovr + cMod(p.key), (k) => clubInj(k) > 0);
   }
-  var aiLineup = (code) => buildLineup(playersOf(code), null, (p) => p.ovr + rint(-3, 3), null);
+  var aiLineup = (code) => buildLineup(playersOf(code), null, (p) => p.ovr + cMod(p.key) + rint(-3, 3), (k) => clubInj(k) > 0);
+  function ensureSquad() {
+    if (!CS || !CS.s || CS.s.ph === "end") return;
+    let guard = 0;
+    while (clubPlayers().filter((p) => clubInj(p.key) === 0).length < 23 && guard++ < 8) {
+      const needs = clubNeeds(CS.club), n = needs[0] || rint(1, 15), y = youthFor(CS.u.clubs[CS.club].prestige, rnd), q = genPlayer(n, y.ovr, y.age, CS.club, CS.s.yr);
+      q.pot = y.pot;
+      q.tr = y.tr;
+      q.contrat = CS.s.yr + 1;
+      q.hl0 = "Appelé des espoirs pour pallier les blessures.";
+      CS.u.pl.push(q);
+      hydrate();
+      news(`${q.name} (${POSLONG[n]}, ${q.age} ans) est appelé des espoirs : l'infirmerie déborde.`);
+    }
+  }
   function cSide(code, neutral) {
     const c = CS.u.clubs[code], mine = code === CS.club;
-    return { code, name: c.name, color: c.color, L: mine ? clubLineup() : aiLineup(code), tac: mine ? CS.tac : DEFTAC, captain: mine ? CS.tac.captain : null, mod: mine ? (k) => cMod(k) + parity(k) : parity, neutral: !!neutral };
+    return { code, name: c.name, color: c.color, L: mine ? clubLineup() : aiLineup(code), tac: mine ? CS.tac : DEFTAC, captain: mine ? CS.tac.captain : null, mod: (k) => cMod(k) + parity(k), neutral: !!neutral };
   }
   function cStatus() {
+    ensureSquad();
     const L = clubLineup(), match = Object.values(L.xv).concat(Object.values(L.bench)).filter(Boolean);
     const reasons = [], miss = 23 - match.length;
     if (miss > 0) reasons.push(`${miss} joueur${miss > 1 ? "s" : ""} manquant${miss > 1 ? "s" : ""} sur la feuille de match`);
@@ -11512,7 +11681,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function cAccStats(s, r) {
     r.sq.forEach((sq) => sq.forEach((x) => {
       if (x.p === PH || !(x.min > 0)) return;
-      const st2 = s.stats[x.p.key] || (s.stats[x.p.key] = { t: 0, k: 0, p: 0, m: 0, g: 0, tu: 0, ns: 0 });
+      const st2 = s.stats[x.p.key] || (s.stats[x.p.key] = { t: 0, k: 0, p: 0, m: 0, g: 0, tu: 0, ns: 0, mn: 0 });
       st2.t += x.tries;
       st2.k += 2 * x.conv + 3 * x.pen_ + 3 * x.drop;
       st2.p += x.pts;
@@ -11520,7 +11689,28 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       st2.g++;
       st2.tu += x.turn;
       st2.ns += x.note || 0;
+      st2.mn += x.min || 0;
     }));
+  }
+  function cAfterMatch(r, ti, o) {
+    r.sq[ti].forEach((x) => {
+      if (x.p === PH || !(x.min > 0)) return;
+      const ps = cState(x.p.key);
+      ps.fit = Math.max(20, ps.fit - Math.round((24 + rint(-4, 4)) * x.min / 80));
+      ps.form = ps.form.concat(x.pts).slice(-3);
+      const p = CU.get(x.p.key), hit = injuryRoll(p, { fit: ps.fit, min: x.min }, rnd);
+      if (!hit) return;
+      const d = hit.d;
+      ps.inj = d;
+      ps.injw = (ps.injw || 0) + d;
+      p.injn = (p.injn || 0) + 1;
+      const seq = aftermath(p, hit, rnd);
+      if (!o) return;
+      const m = rint(Math.min(79, x.start ? 5 : 81 - x.min), 79);
+      o.inj.push({ name: p.name, d, label: hit.label, grade: hit.grade });
+      r.ev.push({ m, t: ti, type: "inj", who: p.name, key: p.key, sc: null, txt: `${p.name} sort sur blessure (${hit.label}) : ${d} journée${d > 1 ? "s" : ""} d'absence.` });
+      if (hit.grade >= 2) news(`${p.name} gravement blessé (${hit.label}) : ${d} journées d'absence${seq ? ", avec des séquelles probables" : ""}.`, "bad");
+    });
   }
   var extraTime = (o) => {
     if (o.hs !== o.as) return;
@@ -11551,6 +11741,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       Object.assign(o, { hs: r.hs, as: r.as, ht: r.ht, at: r.at });
       if (ko) extraTime(o);
       cAccStats(s, r);
+      cAfterMatch(r, 0, null);
+      cAfterMatch(r, 1, null);
     });
     if (!mine) {
       cFinishDay(s, res);
@@ -11565,21 +11757,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       Object.assign(o, { hs: r.hs, as: r.as, ht: r.ht, at: r.at, motm: r.motm, inj: [], choices: r.choices });
       if (ko) extraTime(o);
       o.sq = r.sq[mi].filter((x) => x.p !== PH).map((x) => ({ key: x.p.key, n: x.n, bn: x.benchNo || null, start: x.start, min: x.min, tries: x.tries, assists: x.assists, conv: x.conv, pen: x.pen_, drop: x.drop, breaks: x.breaks || 0, metres: x.metres || 0, tackles: x.tackles || 0, missed: x.missed || 0, turn: x.turn, offl: x.offl || 0, yc: x.yc, carries: x.carries || 0, kicks: x.kicks || 0, kickm: x.kickm || 0, steals: x.steals || 0, pens: x.pens || 0, lo: x.lo || 0, motm: !!x.motm, pts: x.pts, note: x.note }));
-      o.sq.forEach((q) => {
-        const ps = cState(q.key);
-        if (q.min > 0) {
-          ps.fit = Math.max(20, ps.fit - Math.round((24 + rint(-4, 4)) * q.min / 80));
-          ps.form = ps.form.concat(q.pts).slice(-3);
-          if (rnd() < 0.03 * (1 + (100 - ps.fit) / 100)) {
-            const d = rnd() < 0.15 ? rint(4, 8) : rint(1, 3);
-            ps.inj = d;
-            const p = CU.get(q.key);
-            const m = rint(Math.min(79, q.start ? 5 : 81 - q.min), 79);
-            o.inj.push({ name: p.name, d });
-            r.ev.push({ m, t: mi, type: "inj", who: p.name, key: q.key, sc: null });
-          }
-        }
-      });
+      cAfterMatch(r, mi, o);
+      cAfterMatch(r, 1 - mi, null);
       fillScores(r.ev);
       o.ev = r.ev;
       o.stats = r.stats;
@@ -11698,24 +11877,6 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }
     saveClub();
   }
-  function ageOne(p) {
-    const a = p.age, d = a <= 20 ? rint(2, 5) : a <= 22 ? rint(1, 4) : a <= 25 ? rint(0, 2) : a <= 29 ? rint(-1, 1) : a === 30 ? rint(-1, 0) : a <= 32 ? rint(-2, -1) : rint(-4, -2);
-    let delta = d;
-    if (delta > 0 && p.pot) delta = Math.min(delta, Math.max(0, p.pot - p.ovr));
-    p.ovr = Math.max(50, Math.min(96, p.ovr + delta));
-    const adj = (k, x) => {
-      p[k] = Math.max(20, Math.min(99, p[k] + x));
-    };
-    adj("pui", delta + (a >= 31 ? -1 : 0));
-    adj("vit", delta + (a >= 30 ? -2 : a <= 22 ? 1 : 0));
-    adj("tec", delta + (a <= 24 ? 1 : 0));
-    adj("def", delta);
-    adj("pie", delta);
-    adj("men", delta + (a <= 28 ? 1 : a >= 32 ? 0 : 0));
-    p.age++;
-    p._spec = null;
-  }
-  var retires = (p) => p.age >= 37 || p.age >= 35 && rnd() < 0.6 || p.age >= 34 && p.ovr < 76 && rnd() < 0.5 || p.age >= 33 && p.ovr < 68 && rnd() < 0.5;
   function clubNeeds(code) {
     const have = {};
     for (let n = 1; n <= 15; n++) have[n] = 0;
@@ -11758,13 +11919,33 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
         p.arr = yr;
       }
     });
+    const lvlOf = () => Object.values(CS.u.clubs).forEach((c) => {
+      const l = playersOf(c.code);
+      c.lvl = l.length ? l.reduce((a, p) => a + p.ovr, 0) / l.length : 66;
+    });
+    lvlOf();
     const keep = [];
+    log.prog = [];
+    log.down = [];
+    log.last = [];
     CS.u.pl.forEach((p) => {
-      if (retires(p)) {
+      const st2 = s.stats[p.k], ps = s.pl[p.k], cl2 = CS.u.clubs[p.cc];
+      const line = { yr: s.yr, cc: p.cc, g: st2 ? st2.g : 0, t: st2 ? st2.t : 0, m: st2 ? st2.m : 0, note: st2 && st2.g ? Math.round(st2.ns / st2.g * 10) / 10 : null, o: p.ovr, d: 0 };
+      p.hist = (p.hist || []).concat(line).slice(-25);
+      const quit = p.last !== void 0 ? !!p.last : retires(p, rnd);
+      if (quit) {
         if (p.cc === me) log.ret.push(`${p.name} (${p.age} ans)`);
         return;
       }
-      ageOne(p);
+      const r = ageOne(p, { min: st2 ? st2.mn : 0, note: line.note || 6, lvl: cl2 ? cl2.lvl : 70, weeks: ps ? ps.injw || 0 : 0 }, rnd);
+      line.d = r.d;
+      if (r.why.length) line.why = r.why.join(", ");
+      p.last = retires(p, rnd) ? 1 : 0;
+      if (p.cc === me) {
+        if (r.d >= 3) log.prog.push(`${p.name} (+${r.d})`);
+        else if (r.d <= -3) log.down.push(`${p.name} (${r.d})`);
+        if (p.last) log.last.push(`${p.name} (${p.age} ans)`);
+      }
       delete p.unhappy;
       delete p.noext;
       delete p.ref;
@@ -11772,10 +11953,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     });
     CS.u.pl = keep;
     hydrate();
-    Object.values(CS.u.clubs).forEach((c) => {
-      const l = playersOf(c.code);
-      c.lvl = l.length ? l.reduce((a, p) => a + p.ovr, 0) / l.length : 66;
-    });
+    lvlOf();
     CP.forEach((p) => {
       if (p.cc === "FA" || p.contrat > yr) return;
       if (p.cc === me) {
@@ -11829,10 +12007,10 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       c.cap = Math.round((cPayroll(code) * 1.1 + 1) * 10) / 10;
       news(`${c.name} rejoint le Top 14.`);
     };
-    if (promoted.includes("PD2")) upgrade("PD2", 70);
+    if (promoted.includes("PD2")) upgrade("PD2", 72);
     while (league().length < NCLUB && !rel.includes(me)) {
       const code = "PR" + yr + league().length;
-      upgrade(code, 70);
+      upgrade(code, 72);
     }
     if (CS.u.clubs.PD2 && !CS.u.clubs.PD2.virt) {
       const c = CS.u.clubs.PD2;
@@ -11846,10 +12024,12 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }
     Object.values(CS.u.clubs).forEach((c) => {
       const needs = clubNeeds(c.code);
-      const k = rint(2, 3);
+      const k = rint(1, 3);
       for (let i = 0; i < k; i++) {
-        const n = needs[i] || rint(1, 15), ovr = rint(60, 65) + (c.prestige >= 4 ? 2 : 0), p = genPlayer(n, ovr, rint(19, 21), c.code, yr);
-        p.pot = ovr + rint(8, 18);
+        const n = needs[i] || rint(1, 15), y = youthFor(c.prestige, rnd), p = genPlayer(n, y.ovr, y.age, c.code, yr);
+        p.pot = y.pot;
+        p.tr = y.tr;
+        if (y.gem) p.hl0 = "Pépite de l'académie : les recruteurs en disent le plus grand bien.";
         p.contrat = yr + rint(2, 3);
         CS.u.pl.push(p);
         if (c.code === me) log.young.push(`${p.name} (${POSLONG[n]}, ${p.age} ans)`);
@@ -11866,9 +12046,18 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     ais.forEach((code) => aiSign(code, pool, true));
     addVirtualProD2(yr);
     cNewSeason(yr);
+    Object.keys(s.pl).forEach((k) => {
+      const c = carryInjury(s.pl[k].inj);
+      if (c > 0) {
+        CS.s.pl[k] = { fit: 100, inj: c, form: [] };
+        const p = CU.get(k);
+        if (p && p.cc === me) news(`${p.name} manquera encore ${c} journée${c > 1 ? "s" : ""} en début de saison.`, "bad");
+      }
+    });
     CS.mk = { kind: "ete", offers: [], log: [], inter: log };
     genOffers(2);
     news(`Intersaison ${yr} : ${log.ret.length} retraite${log.ret.length > 1 ? "s" : ""}, ${log.gone.length} départ${log.gone.length > 1 ? "s" : ""}, ${log.young.length} jeunes de l'académie promus. Le mercato d'été est ouvert.`);
+    if (log.last.length) news(`Dernière saison annoncée : ${log.last.join(", ")}.`);
     saveClub();
   }
   function closeWindow() {
@@ -11879,7 +12068,9 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       CS.u.pl = CS.u.pl.filter((p) => p.cc !== "FA");
       hydrate();
       while (clubPlayers().length < 26) {
-        const needs = clubNeeds(CS.club), n = needs[0] || rint(1, 15), p = genPlayer(n, rint(60, 65), rint(19, 21), CS.club, CS.s.yr);
+        const needs = clubNeeds(CS.club), n = needs[0] || rint(1, 15), y = youthFor(CS.u.clubs[CS.club].prestige, rnd), p = genPlayer(n, y.ovr, y.age, CS.club, CS.s.yr);
+        p.pot = y.pot;
+        p.tr = y.tr;
         CS.u.pl.push(p);
         hydrate();
       }
@@ -12156,7 +12347,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       const det = [q.tries && `${q.tries} essai${q.tries > 1 ? "s" : ""}`, q.assists && `${q.assists} passe${q.assists > 1 ? "s" : ""} déc.`, q.conv && `${q.conv} transf.`, q.pen && `${q.pen} pén.`, q.drop && `${q.drop} drop`, q.breaks && `${q.breaks} franch.`, `${q.metres} m`, `${q.tackles} plaq.`, q.missed && `${q.missed} manqué${q.missed > 1 ? "s" : ""}`, q.turn && `${q.turn} gratt.`, q.yc && "carton jaune", q.motm && "homme du match"].filter(Boolean).join(" · ");
       return `<tr${q.motm ? ' class="motm"' : ""}><td>${q.n}${q.start ? "" : ` <small>(${q.bn}, ${q.min}')</small>`}</td><td>${p ? `<button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button>` : esc(q.key)}</td><td class="num">${q.note !== void 0 ? fmtN(q.note) : "–"}</td><td class="det">${det}</td></tr>`;
     }).join("");
-    const injLine = m.inj && m.inj.length ? `<p class="mine-note inj-note">Infirmerie : ${m.inj.map((i) => `${esc(i.name)} (${i.d} journée${i.d > 1 ? "s" : ""})`).join(", ")}.</p>` : "";
+    const injLine = m.inj && m.inj.length ? `<p class="mine-note inj-note">Infirmerie : ${m.inj.map((i) => `${esc(i.name)} (${i.label ? esc(i.label) + ", " : ""}${i.d} journée${i.d > 1 ? "s" : ""})`).join(", ")}.</p>` : "";
     const tacLine = m.tac ? `Tactique : ${TAC.att[m.tac.att][0]}, ${TAC.def[m.tac.def][0].toLowerCase()}, ${TAC.pack[m.tac.pack][0].toLowerCase()}, ${TAC.kick[m.tac.kick || "mixed"][0].toLowerCase()}${m.tac.captain && CU.get(m.tac.captain) ? `, capitaine ${esc(CU.get(m.tac.captain).name)}` : ""}.` : "";
     return `<article class="sheet fan-report" id="fanReport"><div class="head"><h3>${lbl} · ${verdict}</h3><div class="actions">${dayBtns}</div></div>
       <div class="score${live ? " live" : ""}"${live ? ` style="animation-delay:${(n * 0.45).toFixed(2)}s"` : ""}><span class="tm" style="--nc:${col(m.h)}"><i></i>${esc(nm(m.h))}</span><b>${m.hs} – ${m.as}</b><span class="tm" style="--nc:${col(m.a)}"><i></i>${esc(nm(m.a))}</span></div>
@@ -12206,15 +12397,20 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const conf = CS.conf, mood = conf >= 75 ? "Le président est ravi." : conf >= 50 ? "Le président reste confiant." : conf >= 30 ? "Le président s'impatiente." : "Le président songe à changer d'entraîneur.";
     return `<div class="prez"><div class="conf"><b>${conf} %</b><span>confiance</span></div><div><p><strong>Objectif ${s.yr}-${String(s.yr + 1).slice(2)} :</strong> ${esc(obj[1])}.</p><p>${r ? `Votre club est ${r}${r === 1 ? "er" : "e"} après ${s.day > ROUNDS ? ROUNDS : s.day} journée${s.day > 1 ? "s" : ""}. ` : ""}${mood} La confiance monte avec les victoires (surtout à l'extérieur), tombe avec les défaites à domicile ; l'objectif atteint la relance de 15 points, un objectif dépassé de 25, un échec la fait chuter de 20. Sous 10 % en cours de saison, ou sous 30 % après un objectif manqué, c'est le licenciement.</p></div></div>`;
   }
+  var evolTag = (p) => {
+    const h = p.hist && p.hist.length ? p.hist[p.hist.length - 1] : null;
+    if (!h || h.yr !== CS.s.yr - 1) return "–";
+    return h.d > 0 ? `<b class="ev up">+${h.d}</b>` : h.d < 0 ? `<b class="ev dn">${h.d}</b>` : `<b class="ev">=</b>`;
+  };
   function squadTab() {
     const s = CS.s, list = clubPlayers().slice().sort((a, b) => a.n - b.n || b.ovr - a.ovr), yr = endYear();
     const rows = list.map((p) => {
       const st2 = s.stats[p.key] || { g: 0, t: 0, ns: 0 }, ps = cState(p.key);
-      return `<tr class="${p.age <= 23 && p.pot - p.ovr >= 6 ? "young" : ""}"><td>${p.n}</td><td><button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button>${p.arr === yr ? `<span class="tag-y">Recrue</span>` : p.gen && p.age <= 21 ? `<span class="tag-y">Académie</span>` : ""}${p.next ? `<span class="tag-c">Part en juin</span>` : p.contrat <= yr ? `<span class="tag-c">Fin de contrat</span>` : ""}</td><td>${cNatTag(p)}</td><td class="num">${p.age}</td><td class="o">${p.ovr}</td><td class="num">${p.contrat}</td><td class="num">${fmtK(wage(p))}</td><td>${ps.inj > 0 ? `<span style="color:var(--bad)">blessé ${ps.inj} j.</span>` : `${ps.fit} %`}</td><td class="num">${st2.g}</td><td class="num">${st2.t}</td><td class="num">${st2.g ? fmtN(Math.round(st2.ns / st2.g * 10) / 10, 1) : "–"}</td></tr>`;
+      return `<tr class="${p.age <= 23 && p.pot - p.ovr >= 6 ? "young" : ""}"><td>${p.n}</td><td><button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button>${p.arr === yr ? `<span class="tag-y">Recrue</span>` : p.gen && p.age <= 21 ? `<span class="tag-y">Académie</span>` : ""}${p.next ? `<span class="tag-c">Part en juin</span>` : p.contrat <= yr ? `<span class="tag-c">Fin de contrat</span>` : ""}${p.last ? `<span class="tag-c">Dernière saison</span>` : ""}</td><td>${cNatTag(p)}</td><td class="num">${p.age}</td><td class="o">${p.ovr}</td><td class="num">${evolTag(p)}</td><td class="num">${p.contrat}</td><td class="num">${fmtK(wage(p))}</td><td>${ps.inj > 0 ? `<span style="color:var(--bad)">blessé ${ps.inj} j.</span>` : `${ps.fit} %`}</td><td class="num">${st2.g}</td><td class="num">${st2.t}</td><td class="num">${st2.g ? fmtN(Math.round(st2.ns / st2.g * 10) / 10, 1) : "–"}</td></tr>`;
     }).join("");
     return `<article class="sheet fan"><div class="head"><h3><i></i>Effectif ${s.yr}-${String(s.yr + 1).slice(2)}</h3><div class="k"><span><b>${list.length}</b>joueurs</span><span><b>${Math.round(list.reduce((a, p) => a + p.age, 0) / list.length * 10) / 10}</b>âge moyen</span><span><b>${list.filter((p) => p.contrat <= yr).length}</b>fins de contrat en juin</span></div></div>
-      <div class="table-wrap"><table class="mk"><thead><tr><th>N°</th><th>Joueur</th><th>Nat.</th><th>Âge</th><th>Note</th><th>Contrat</th><th>Salaire</th><th>État</th><th>M</th><th>E</th><th>Note moy.</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <p class="mine-note">En vert : jeunes à fort potentiel. Les prolongations, ventes et libérations se font dans l'onglet Mercato.</p></article>`;
+      <div class="table-wrap"><table class="mk"><thead><tr><th>N°</th><th>Joueur</th><th>Nat.</th><th>Âge</th><th>Note</th><th>Évol.</th><th>Contrat</th><th>Salaire</th><th>État</th><th>M</th><th>E</th><th>Note moy.</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="mine-note">En vert : jeunes à fort potentiel ; Évol. : variation de la note à la dernière intersaison. Les prolongations, ventes et libérations se font dans l'onglet Mercato.</p></article>`;
   }
   function offerPanel(p, kind) {
     const o = state.offer;
@@ -12231,7 +12427,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function mercatoTab() {
     const s = CS.s, c = CS.u.clubs[CS.club], yr = endYear(), open2 = !!CS.mk, pay = cPayroll(CS.club);
     const win = open2 ? `<div class="win open"><strong>${CS.mk.kind === "ete" ? `Mercato d'été ${s.yr}` : "Fenêtre de novembre-décembre"}.</strong> ${CS.mk.kind === "ete" ? "Les joueurs signés rejoignent le club immédiatement ; les agents libres restants disparaîtront à la clôture." : "Ouverte jusqu'à la 13e journée, le championnat continue. Les signatures prennent effet en juin : préconts avec les joueurs en fin de contrat, rachats de contrat majorés de 30 %."} <button class="btn primary" type="button" data-act="club-mk-close">${CS.mk.kind === "ete" ? "Clôturer le mercato et lancer la saison" : "Refermer la fenêtre"}</button></div>` : winterOpen() ? `<div class="win open">La fenêtre de novembre-décembre est ouverte jusqu'à la 13e journée. <button class="btn primary" type="button" data-act="club-winter">Ouvrir le mercato d'hiver</button></div>` : `<div class="win">Mercato fermé. Prochaine fenêtre : ${s.day < 9 ? "novembre-décembre (de la 10e à la 13e journée)" : "l'intersaison"}. Vous pouvez déjà prolonger vos joueurs et consulter le marché.</div>`;
-    const inter = CS.mk && CS.mk.inter ? `<div class="inter"><h4>Bilan de l'intersaison</h4><ul>${[["ret", "Retraites"], ["gone", "Départs"], ["arr", "Arrivées (préconts)"], ["young", "Académie"]].map(([k, l]) => `<li><strong>${l} :</strong> ${CS.mk.inter[k].length ? CS.mk.inter[k].map(esc).join(", ") : "aucun"}</li>`).join("")}</ul></div>` : "";
+    const inter = CS.mk && CS.mk.inter ? `<div class="inter"><h4>Bilan de l'intersaison</h4><ul>${[["ret", "Retraites"], ["last", "Dernière saison annoncée"], ["gone", "Départs"], ["arr", "Arrivées (préconts)"], ["young", "Académie"], ["prog", "Progressions"], ["down", "Baisses"]].map(([k, l]) => `<li><strong>${l} :</strong> ${(CS.mk.inter[k] || []).length ? CS.mk.inter[k].map(esc).join(", ") : "—"}</li>`).join("")}</ul></div>` : "";
     const offers = open2 && CS.mk.offers.length ? `<h4>Offres reçues pour vos joueurs</h4><div class="table-wrap"><table class="mk"><tbody>${CS.mk.offers.map((o, i) => {
       const p = CU.get(o.key), to = CS.u.clubs[o.from];
       if (!p) return "";
@@ -12318,6 +12514,12 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     $("dlgJust").textContent = p.just || "";
     const st2 = CS.s && CS.s.stats[p.key];
     $("dlgTeam").textContent = (st2 && st2.g ? `Saison en cours : ${st2.g} match${st2.g > 1 ? "s" : ""}, ${st2.t} essai${st2.t > 1 ? "s" : ""}, note moyenne ${fmtN(Math.round(st2.ns / st2.g * 10) / 10, 1)}/10. ` : "") + (p.age <= 23 && p.pot - p.ovr >= 6 ? "Les recruteurs lui prêtent une belle marge de progression. " : "") + (byKey.has(p.key) ? "Notes 2026 reprises de la base internationale." : p.gen ? "Joueur généré par le jeu." : "Note estimée pour le mode Club.");
+    const sr = scoutRange(p), words = profileWords(p, (p.hist || []).length), hist = (p.hist || []).slice().reverse(), pk = hist.reduce((m, h) => Math.max(m, h.o), p.ovr);
+    const rows = hist.map((h) => {
+      const cl2 = CS.u.clubs[h.cc];
+      return `<tr><td>${h.yr}-${String(h.yr + 1).slice(2)}</td><td>${esc(cl2 ? cl2.name : h.cc === "FA" ? "Sans club" : h.cc)}</td><td class="num">${h.g}</td><td class="num">${h.t}</td><td class="num">${h.note !== null && h.note !== void 0 ? fmtN(h.note, 1) : "–"}</td><td class="num">${h.o}</td><td class="num">${h.d > 0 ? `<b class="ev up">+${h.d}</b>` : h.d < 0 ? `<b class="ev dn">${h.d}</b>` : "="}${h.why ? `<small>${esc(h.why)}</small>` : ""}</td></tr>`;
+    }).join("");
+    $("dlgHist").innerHTML = `<p class="traj">${sr ? `<span>Potentiel estimé par les recruteurs : <b>${sr[0]}-${sr[1]}</b></span>` : `<span>Meilleure note en carrière : <b>${pk}</b></span>`}${words.length ? `<span>Profil : ${words.join(", ")}</span>` : ""}${p.injn ? `<span>${p.injn} blessure${p.injn > 1 ? "s" : ""} en carrière</span>` : ""}${p.last ? `<span class="tag-c">Dernière saison</span>` : ""}</p>${rows ? `<div class="table-wrap"><table class="mk hist"><thead><tr><th>Saison</th><th>Club</th><th>M</th><th>E</th><th>Note</th><th>Gén.</th><th>Évol.</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="mine-note" style="padding:0">Historique de carrière à partir de la première intersaison.</p>`}`;
     ov.dataset.open = "true";
     $("dlgClose").focus();
   }
@@ -13530,7 +13732,9 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }
   }
   netBoot();
-  if (location.hostname === "localhost") window.__rm26 = { simGen, netEv, teamOf, ME, guestSide, decodeSquad, encodeSquad, fanSquad, myName, DEFTAC, NET, odraftModel, render, state, byKey, netAct, act, supaBoot: typeof supaBoot === "function" ? supaBoot : null, netBoot };
+  if (location.hostname === "localhost") window.__rm26 = { simGen, netEv, teamOf, ME, guestSide, decodeSquad, encodeSquad, fanSquad, myName, DEFTAC, NET, odraftModel, render, state, byKey, netAct, act, supaBoot: typeof supaBoot === "function" ? supaBoot : null, netBoot, club: { get CS() {
+    return CS;
+  }, CP, cPlayDay, cRollover, closeWindow, newCareer, saveClub } };
   function modeStatus() {
     const se = season(), nat2 = isNat();
     const seTxt = (s) => s.closed ? "saison terminée" : `${roundLabel(s, s.day + 1).replace(/^./, (c) => c.toLowerCase())} à venir · ${myConfRank(s)}${myConfRank(s) === 1 ? "re" : "e"} de sa conférence`;
@@ -13643,6 +13847,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     $("dlgJust").textContent = p.just;
     const t = DATA.find((x) => x.code === p.code);
     $("dlgTeam").textContent = `Bilan ${t.team} 2026 : ${t.bilan}`;
+    $("dlgHist").innerHTML = "";
     ov.dataset.open = "true";
     $("dlgClose").focus();
   }
