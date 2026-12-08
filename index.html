@@ -556,22 +556,56 @@ footer ul{columns:2;gap:30px;padding-left:18px;margin:8px 0}
 }
 
 /* --- Terrain 2D, frise des phases et statistiques du match (moteur par phases) --- */
-.viz{display:grid;gap:6px;padding:4px 18px 8px}
-.viz svg{display:block;width:100%;height:auto;max-width:720px;margin:0 auto}
-.pitch2d .grass{fill:#1d5a37;stroke:#8fd4a7;stroke-width:1}
-.pitch2d .ingoal{opacity:.55}
-.pitch2d line{stroke:rgba(255,255,255,.75);stroke-width:1}
-.pitch2d .half{stroke-dasharray:none;stroke:#fff}.pitch2d .l22{stroke:rgba(255,255,255,.6)}.pitch2d .goal{stroke:#fff;stroke-width:1.5}
-.pitch2d .dash{stroke:rgba(255,255,255,.35);stroke-dasharray:3 4}
-.pitch2d .trail{stroke-width:4;stroke-linecap:round;opacity:.55}
-.pitch2d .mk{stroke:#0b120e;stroke-width:1.2;opacity:.95}
-.pitch2d .ballo{fill:none;stroke:#fff;stroke-width:1.6}
-.pitch2d .ball{transition:transform .6s ease}
-.pitch2d .tn{font:600 11px var(--display);letter-spacing:.06em;text-transform:uppercase;paint-order:stroke;stroke:#0b120e;stroke-width:3px;stroke-linejoin:round}
-.pitch2d .tm,.frise .tm{font:500 9px var(--body);fill:var(--muted)}
-.frise .lane{fill:var(--panel-2)}.frise rect:not(.lane),.frise circle{stroke:rgba(0,0,0,.35);stroke-width:.8}
+.viz{display:grid;gap:10px;padding:6px 18px 10px}
+.viz>*{width:100%;max-width:640px;margin:0 auto;box-sizing:border-box}
+.pitchwrap{position:relative}
+.pitch2d{display:block;width:100%;height:auto;border-radius:12px;background:#17311f;box-shadow:0 14px 34px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.06)}
+:root[data-theme="light"] .pitch2d{box-shadow:0 10px 26px rgba(20,40,25,.25)}
+.pitch2d .s1{fill:#2f7d4a}.pitch2d .s2{fill:#2a7142}.pitch2d .ingoal{fill:#1f5a33}.pitch2d .tint{opacity:.3}
+.pitch2d .edge{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.4}
+.pitch2d .ln{stroke:rgba(255,255,255,.78);stroke-width:1.1;fill:none}
+.pitch2d .ln.goal{stroke:#fff;stroke-width:1.8}
+.pitch2d .ln.dash{stroke:rgba(255,255,255,.5);stroke-dasharray:3 3.5}
+.pitch2d .ln.dash5{stroke:rgba(255,255,255,.3);stroke-dasharray:2 3}
+.pitch2d .posts{stroke:#fff;stroke-width:2.4;stroke-linecap:round;transition:stroke .25s}
+.pitch2d .posts.good{stroke:#7ef0a8}.pitch2d .posts.bad{stroke:#ff8a8a}
+.pitch2d .postc{fill:#fff;stroke:none}
+.pitch2d .pl{transition:transform .65s cubic-bezier(.25,.8,.25,1)}
+.pitch2d .pl circle{stroke:rgba(255,255,255,.85);stroke-width:1}
+.pitch2d .pl.def circle{stroke:rgba(0,0,0,.5);opacity:.92}
+.pitch2d .pl.car circle{stroke:#fff;stroke-width:1.8;filter:drop-shadow(0 0 3px rgba(255,255,255,.7))}
+.pitch2d .ball{transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.pitch2d .ball .sh{fill:rgba(0,0,0,.35)}
+.pitch2d .ball .bd{stroke:#fff;stroke-width:1.1}
+.pitch2d .ball .seam{stroke:#fff;stroke-width:.8;fill:none}
+.pitch2d .trail{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.6;stroke-dasharray:.1 5.5}
+.pitch2d .mk{stroke:#fff;stroke-width:.9;opacity:.95;transform-box:fill-box;transform-origin:center}
+.pitch2d .mk.pop{animation:mkpop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes mkpop{from{opacity:0;scale:0}to{opacity:.95;scale:1}}
+.pitch2d .ring{fill:none;stroke-width:2.5;transform-box:fill-box;transform-origin:center;animation:ring 1.1s ease-out forwards}
+.pitch2d .ring.thin{stroke-width:1.6;animation-duration:.8s}
+@keyframes ring{from{transform:scale(.3);opacity:1}to{transform:scale(6);opacity:0}}
+.pitch2d .arc{fill:none;stroke-width:1.4;stroke-dasharray:3 3;opacity:.8;animation:arcfade 1.5s ease-out forwards}
+@keyframes arcfade{0%{opacity:0}15%{opacity:.85}70%{opacity:.85}100%{opacity:0}}
+.pitch2d .card{transform-box:fill-box;transform-origin:center;stroke:rgba(0,0,0,.4);stroke-width:.6;animation:cardup 1.6s ease-out forwards}
+@keyframes cardup{0%{transform:translateY(6px) scale(.4);opacity:0}20%{transform:none;opacity:1}80%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+.pitch2d .tn{font:600 11px var(--display);letter-spacing:.1em;text-transform:uppercase}
+.pitch2d .tm{font:500 8.5px var(--body);fill:rgba(255,255,255,.7)}
+.bigfx{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font:700 46px/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.7),0 0 2px var(--c);pointer-events:none;white-space:nowrap;animation:bigfx 1.7s ease-out forwards}
+@keyframes bigfx{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}30%{transform:translate(-50%,-50%) scale(1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+.vizcap{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--muted);min-height:18px;flex-wrap:wrap}
+.vizcap b{font:700 13px var(--display);color:var(--accent);min-width:26px}
+.vizcap .who{display:inline-flex;align-items:center;gap:6px;color:var(--text);font-weight:600}
+.vizcap .who i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,.35) inset}
+.frise{display:block;height:auto}
+.frise .lane{fill:var(--panel-2);stroke:var(--line-solid);stroke-width:.6}
+.frise .blk{stroke:rgba(0,0,0,.25);stroke-width:.5}
+.frise .sc{stroke:#fff;stroke-width:1}
+.frise .tm{font:500 9px var(--body);fill:var(--muted)}
+.frise .veil{fill:var(--bg);opacity:.6}
+.frise .now{stroke:var(--gold-1);stroke-width:1.5}.frise .nowh{fill:var(--gold-1)}
 .frise .half{stroke:var(--line-solid);stroke-width:1}
-.frise .now{stroke:var(--gold-1);stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){.pitch2d .pl,.pitch2d .ball{transition:none}.bigfx,.pitch2d .ring,.pitch2d .mk.pop{animation-duration:.01s}}
 .mstats{margin:0 18px 10px;border:1px solid var(--line-solid);border-radius:10px;background:var(--panel-2)}
 .mstats summary{cursor:pointer;padding:9px 12px;font:600 13px var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .mstats summary small{font:500 12px var(--body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:8px}
@@ -582,7 +616,7 @@ footer ul{columns:2;gap:30px;padding-left:18px;margin:8px 0}
 .srow em{font-style:normal;color:var(--muted);font-size:12px;text-align:center}
 .srow .bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.08)}
 .srow .bar i{display:block;height:100%}
-@media (max-width:720px){.viz{padding:4px 10px 6px}.mstats{margin:0 10px 10px}.srow{grid-template-columns:44px 1fr 44px;font-size:12px}}
+@media (max-width:720px){.viz{padding:4px 10px 6px;gap:8px}.vizcap{font-size:12px}.bigfx{font-size:30px}.mstats{margin:0 10px 10px}.srow{grid-template-columns:44px 1fr 44px;font-size:12px}}
 
 /* Mode Club (pilote Top 14) : choix du club, finances, mercato, carrière */
 .clubs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:14px 18px 18px}
@@ -9506,7 +9540,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     fillScores(all);
     const evs = shown(all);
     const names = d.names, myName2 = names[me], opName = names[1 - me], my = d.sc[me], op = d.sc[1 - me];
-    const shown0 = LIVE.shown, fresh = Math.max(0, evs.length - shown0);
+    const rep = LIVE.rep && LIVE.rep.len === evs.length ? LIVE.rep : LIVE.rep = { from: LIVE.shown, t0: performance.now(), len: evs.length };
+    const shown0 = Math.min(evs.length, rep.from + Math.floor((performance.now() - rep.t0) / 450)), fresh = Math.max(0, evs.length - shown0);
     const txts = evs.map(comment);
     const lines = evs.map((e, i) => {
       const mine = e.t === me, neutral = e.t < 0;
@@ -9593,7 +9628,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     return `<article class="sheet fan-report live" id="fanReport"><div class="head"><h3>${LIVE.kind === "duel" ? "Duel" : LIVE.kind === "net" ? "Duel en ligne" : "Match"} en direct</h3>${quit}</div>
       <div class="scorebar"><div class="score"><span class="tm" style="--nc:${LIVE.H.color || teamColor(LIVE.H.code)}"><i></i>${esc(names[0])}</span><b><span data-count="${d.sc[0]}">${prev[0]}</span> – <span data-count="${d.sc[1]}">${prev[1]}</span></b><span class="tm" style="--nc:${LIVE.A.color || teamColor(LIVE.A.code)}"><i></i>${esc(names[1])}</span></div>
       <div class="ticker" aria-live="polite"><span class="min">${last ? last.m + "'" : "0'"}</span><span class="what">${lastTxt}</span></div></div>
-      ${vizHtml(all, colors, names, d.m)}${statsHtml(d.stats, names, colors, false)}
+      ${vizHtml(all, colors, names, d.m, { from: shown0 })}${statsHtml(d.stats, names, colors, false)}
       <div class="two"><div><h4>Le direct</h4><ul class="tl">${lines}</ul></div>
       <div class="decide" id="decide" style="animation-delay:${(fresh * 0.45).toFixed(2)}s"><h4>Décision</h4><p>${q}</p>${body}</div></div></article>`;
   }
@@ -10392,41 +10427,6 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       return `<li class="${neutral ? "nt" : mine ? "me" : "op"} ${e.type}${live && i < from ? " old" : ""}"${live ? ` style="animation-delay:${(Math.max(0, i - from) * 0.45).toFixed(2)}s"` : ""}><span class="min">${e.m}'</span><span class="what">${comment(e)}</span><span class="sc">${e.sc ? `${e.sc[0]}-${e.sc[1]}` : ""}</span></li>`;
     }).join("");
   }
-  var SCORED = { try: 5, conv: 0, pen: 3, drop: 3 };
-  function pitchSvg(evs, colors, names, m) {
-    const X = (x) => 16 + x * 2.68, Y0 = 22, H = 118, c = (i) => colors[i] || "#8d9aa8";
-    const withX = evs.filter((e) => e.x !== void 0 && e.type !== "pos" && e.type !== "dec"), pos = evs.filter((e) => e.type === "pos");
-    const lastPos = pos[pos.length - 1], last = withX[withX.length - 1];
-    const bx = last && (!lastPos || last.m >= lastPos.m) ? last.x : lastPos ? lastPos.to : 50, bt = last && (!lastPos || last.m >= lastPos.m) ? last.t : lastPos ? lastPos.t : 0;
-    const lines = [0, 22, 50, 78, 100].map((x) => `<line x1="${X(x)}" y1="${Y0}" x2="${X(x)}" y2="${Y0 + H}" class="${x === 50 ? "half" : x === 0 || x === 100 ? "goal" : "l22"}"/>`).join("");
-    const dash = [5, 40, 60, 95].map((x) => `<line x1="${X(x)}" y1="${Y0 + 8}" x2="${X(x)}" y2="${Y0 + H - 8}" class="dash"/>`).join("");
-    const trail = lastPos ? `<line x1="${X(lastPos.x)}" y1="${Y0 + H / 2}" x2="${X(lastPos.to)}" y2="${Y0 + H / 2}" class="trail" style="stroke:${c(lastPos.t)}"/>` : "";
-    const cnt = [0, 0], marks = withX.filter((e) => (e.type === "try" || e.type === "pen" || e.type === "drop") && (m === void 0 || e.m <= m)).map((e) => {
-      const i = cnt[e.t]++, y = e.t === 0 ? Y0 + H - 12 - i % 5 * 11 : Y0 + 12 + i % 5 * 11;
-      return e.type === "try" ? `<circle cx="${X(e.x)}" cy="${y}" r="5" style="fill:${c(e.t)}" class="mk"><title>${e.m}' essai de ${esc(e.who)}</title></circle>` : `<rect x="${X(e.x) - 4}" y="${y - 4}" width="8" height="8" transform="rotate(45 ${X(e.x)} ${y})" style="fill:${c(e.t)}" class="mk"><title>${e.m}' ${e.type === "pen" ? "pénalité" : "drop"} de ${esc(e.who)}</title></rect>`;
-    }).join("");
-    const ball = `<g class="ball" transform="translate(${X(bx)},${Y0 + H / 2})"><ellipse rx="9" ry="6" style="fill:${c(bt)}"/><ellipse rx="9" ry="6" class="ballo"/></g>`;
-    return `<svg class="pitch2d" viewBox="0 0 300 160" role="img" aria-label="Terrain : ballon à ${Math.round(bt === 0 ? 100 - bx : bx)} m de la ligne adverse">
-      <rect x="2" y="${Y0}" width="296" height="${H}" class="grass"/><rect x="2" y="${Y0}" width="14" height="${H}" class="ingoal" style="fill:${c(0)}"/><rect x="284" y="${Y0}" width="14" height="${H}" class="ingoal" style="fill:${c(1)}"/>
-      ${dash}${lines}${trail}${marks}${ball}
-      <text x="16" y="14" class="tn" style="fill:${c(0)}">${esc(names[0])} ▸</text><text x="284" y="14" text-anchor="end" class="tn" style="fill:${c(1)}">◂ ${esc(names[1])}</text>
-      <text x="${X(22)}" y="${Y0 + H + 13}" text-anchor="middle" class="tm">22</text><text x="${X(50)}" y="${Y0 + H + 13}" text-anchor="middle" class="tm">50</text><text x="${X(78)}" y="${Y0 + H + 13}" text-anchor="middle" class="tm">22</text></svg>`;
-  }
-  function friseSvg(evs, colors, m) {
-    const W = 300, X = (t) => 8 + t / 80 * (W - 16), pos = evs.filter((e) => e.type === "pos").sort((a, b) => a.m - b.m), c = (i) => colors[i] || "#8d9aa8";
-    const end = m === void 0 ? 80 : Math.min(80, m);
-    const blocks = pos.map((p, i) => {
-      const nx = pos[i + 1] ? pos[i + 1].m : Math.max(p.m + 1, end);
-      if (p.m > end) return "";
-      const d = p.t === 0 ? 100 - p.to : p.to, op = d <= 22 ? 0.95 : d <= 50 ? 0.7 : 0.4;
-      const y = p.t === 0 ? 22 : 38;
-      return `<rect x="${X(p.m)}" y="${y}" width="${Math.max(1.5, X(Math.min(nx, end)) - X(p.m) - 0.6)}" height="12" rx="2" style="fill:${c(p.t)};opacity:${op}"><title>${p.m}' ${d <= 22 ? "dans les 22 adverses" : d <= 50 ? "camp adverse" : "dans son camp"} · ${p.n} phase${p.n > 1 ? "s" : ""}</title></rect>`;
-    }).join("");
-    const pts = evs.filter((e) => SCORED[e.type] && e.m <= end).map((e) => `<g transform="translate(${X(e.m)},${e.t === 0 ? 16 : 58})"><circle r="${e.type === "try" ? 4.5 : 3}" style="fill:${c(e.t)}"/><title>${e.m}' ${e.type === "try" ? "essai" : e.type === "pen" ? "pénalité" : e.type === "drop" ? "drop" : "transformation"} ${esc(e.who)}</title></g>`).join("");
-    const ticks = [0, 20, 40, 60, 80].map((t) => `<text x="${X(t)}" y="72" text-anchor="middle" class="tm">${t}'</text>`).join("") + `<line x1="${X(40)}" y1="12" x2="${X(40)}" y2="62" class="half"/>`;
-    const now = m !== void 0 && m < 80 ? `<line x1="${X(m)}" y1="10" x2="${X(m)}" y2="64" class="now"/>` : "";
-    return `<svg class="frise" viewBox="0 0 300 76" role="img" aria-label="Frise des possessions"><rect x="8" y="22" width="${W - 16}" height="12" class="lane"/><rect x="8" y="38" width="${W - 16}" height="12" class="lane"/>${blocks}${pts}${ticks}${now}</svg>`;
-  }
   var STATROWS = [["Possession", (s) => s.possPct, "%"], ["Occupation", (s) => s.terrPct, "%"], ["Ballons portés", (s) => s.carries], ["Mètres parcourus", (s) => s.metres], ["Franchissements", (s) => s.breaks], ["Plaquages réussis", (s) => s.tackles], ["Plaquages manqués", (s) => s.missed], ["Turnovers gagnés", (s) => s.to_won], ["Touches gagnées", (s) => `${s.lo_w}/${s.lo_t}`, "", (s) => s.lo_w], ["Mêlées gagnées", (s) => `${s.sc_w}/${s.sc_t}`, "", (s) => s.sc_w], ["Pénalités concédées", (s) => s.pens], ["Coups de pied", (s) => s.kicks], ["Mètres au pied", (s) => s.kickm], ["Entrées dans les 22", (s) => s.ent22], ["Cartons", (s) => s.cards]];
   function statsHtml(S, names, colors, open2) {
     if (!S || !S[0] || !S[1]) return "";
@@ -10445,7 +10445,6 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }).join("");
     return `<details class="mstats"${open2 ? " open" : ""}><summary>Statistiques du match <small>${esc(names[0])} · ${esc(names[1])}</small></summary><div class="srows">${rows}</div></details>`;
   }
-  var vizHtml = (evs, colors, names, m) => `<div class="viz">${pitchSvg(evs, colors, names, m)}${friseSvg(evs, colors, m)}</div>`;
   var fitTag = (p) => {
     const se = season();
     if (!se) return "";
@@ -10951,6 +10950,259 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   pov.addEventListener("click", (e) => {
     if (e.target === pov) closePicker();
   });
+  var PW = 420;
+  var PH0 = 6;
+  var PHT = 176;
+  var PYM = PH0 + PHT / 2;
+  var PX = (x) => 30 + x * 3.6;
+  var PHFR = { ko: "Coup d'envoi", ruck: "Ruck", maul: "Maul", scrum: "Mêlée", lineout: "Touche", pen: "Pénalité", conv: "Transformation", kick: "Jeu au pied", drop: "Drop", ht: "Mi-temps", ft: "Fin du match" };
+  var ZONEFR = { "22": "dans les 22 adverses", att: "dans le camp adverse", def: "dans son camp", own22: "dans ses 22" };
+  var cl = (v, a, b) => Math.max(a, Math.min(b, v));
+  var lum = (c) => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(c || "");
+    if (!m) return 0;
+    const n = parseInt(m[1], 16);
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  };
+  var onC = (c) => lum(c) > 0.62 ? "#101814" : "#fff";
+  var hash01 = (a, b) => {
+    let h = ((a + 1) * 73856093 ^ (b + 1) * 19349663) >>> 0;
+    h = Math.imul(h ^ h >>> 15, 2246822519) >>> 0;
+    return (h >>> 8) / 16777216;
+  };
+  var SCORED = { try: 5, conv: 0, pen: 3, drop: 3 };
+  var lastPos = (S) => S.length ? S[S.length - 1] : null;
+  function vizStates(all) {
+    const sh = shown(all), S = [];
+    let bx = 50, by = PYM, bt = 0, trail = [];
+    const RESET = ["ko", "scrum", "lineout", "pen", "conv", "kick", "drop"];
+    sh.forEach((e, i) => {
+      const has = e.x !== void 0 && e.type !== "dec", prev = lastPos(S);
+      let flash = null, ph = prev ? prev.ph : "ko";
+      if (has) {
+        const nt = ["knock", "pmiss", "dmiss", "cmiss"].includes(e.type) ? 1 - e.t : ["yellow", "sub"].includes(e.type) ? bt : e.t;
+        if (nt !== bt || RESET.includes(e.ph) && e.ph !== ph) trail = [];
+        bt = nt;
+        ph = e.ph;
+        const h = hash01(e.m, i);
+        bx = e.type === "conv" || e.type === "cmiss" ? e.t === 0 ? 84 : 16 : e.x;
+        by = ph === "lineout" ? h < 0.5 ? PH0 + 12 : PH0 + PHT - 12 : ph === "scrum" ? PYM + (h - 0.5) * 70 : ph === "ko" ? PYM + (h - 0.5) * 40 : ph === "conv" ? by : e.type === "try" ? cl(by + (h - 0.5) * 40, PH0 + 10, PH0 + PHT - 10) : cl(by + (h - 0.5) * 56, PH0 + 16, PH0 + PHT - 16);
+        trail = trail.concat([[PX(bx), by]]).slice(-10);
+        if (e.type === "try") flash = { kind: "try", x: PX(bx), y: by, t: e.t, who: e.who };
+        else if (["pen", "pmiss", "drop", "dmiss", "conv", "cmiss"].includes(e.type)) flash = { kind: "kick", ok: !/miss$/.test(e.type), x: PX(bx), y: by, t: e.t, type: e.type.replace("miss", "") };
+        else if (e.type === "yellow") flash = { kind: "card", x: PX(bx), y: by };
+        else if (["break", "k5022", "turn", "steal", "aerwin", "maulstop"].includes(e.type)) flash = { kind: "spark", x: PX(bx), y: by, t: e.t };
+      }
+      S.push({ i, e, bx, by, bt, ph, zone: has ? e.zone : prev ? prev.zone : "att", m: e.m, trail: trail.slice(), flash, who: has ? e.who : prev ? prev.who : "" });
+    });
+    return S;
+  }
+  function formation(st2) {
+    const { bx, by, bt, ph } = st2, X = PX(bx), out = [];
+    const da = bt === 0 ? 1 : -1, open2 = by < PYM ? 1 : -1;
+    const lo = ph === "try" ? PX(-7) : PX(0.8), hi = ph === "try" ? PX(107) : PX(99.2);
+    const put = (t, k, x, y) => out.push({ t, k, x: cl(x, lo, hi), y: cl(y, PH0 + 5, PH0 + PHT - 5) });
+    const J = (k, s) => (hash01(k * 7 + s, Math.round(bx)) - 0.5) * 7;
+    const A = bt, D = 1 - bt, ax = (d) => X - da * d, dx = (d) => X + da * d;
+    const line = (t, x, ys, ye, ks, xo) => ks.forEach((k, i) => put(t, k, (typeof x === "function" ? x(i) : x) + J(k, 1) + (xo ? xo(i) : 0), ys + (ye - ys) * (ks.length > 1 ? i / (ks.length - 1) : 0.5) + J(k, 2)));
+    const PACK = [[2, -7], [2, 0], [2, 7], [6, -5], [6, 5], [7, -12], [7, 12], [11, 0]];
+    if (ph === "scrum") {
+      PACK.forEach(([d, y], k) => {
+        put(A, k, ax(d), by + y);
+        put(D, k, dx(d), by + y);
+      });
+      put(A, 8, ax(13), by + open2 * 6);
+      put(D, 8, dx(13), by - open2 * 6);
+      line(A, (i) => ax(18 + i * 4), by + open2 * 18, by + open2 * 110, [9, 10, 11, 12, 13]);
+      put(A, 14, ax(40), PYM);
+      line(D, dx(10), by + open2 * 16, by + open2 * 112, [9, 10, 11, 12, 13]);
+      put(D, 14, dx(42), PYM);
+    } else if (ph === "lineout") {
+      const ty = by < PYM ? PH0 + 3 : PH0 + PHT - 3, s = by < PYM ? 1 : -1;
+      for (let k = 0; k < 7; k++) {
+        put(A, k, ax(1.5), ty + s * (10 + k * 9));
+        put(D, k, dx(2), ty + s * (10 + k * 9));
+      }
+      put(A, 7, X, ty + s * 2);
+      put(D, 7, dx(4), ty + s * 76);
+      put(A, 8, ax(5), ty + s * 40);
+      put(D, 8, dx(7), ty + s * 44);
+      line(A, (i) => ax(14 + i * 3), ty + s * 82, ty + s * 160, [9, 10, 11, 12, 13]);
+      put(A, 14, ax(38), PYM);
+      line(D, dx(12), ty + s * 80, ty + s * 160, [9, 10, 11, 12, 13]);
+      put(D, 14, dx(40), PYM);
+    } else if (ph === "ko" || ph === "kick" || ph === "conv" || ph === "drop") {
+      put(A, 0, X, by);
+      line(A, (i) => ax(4 + i % 3 * 6), PH0 + 12, PH0 + PHT - 12, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+      line(D, (i) => dx(ph === "ko" ? 16 + i % 4 * 8 : 10 + i % 3 * 7), PH0 + 10, PH0 + PHT - 10, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+      put(D, 14, dx(38), PYM);
+    } else if (ph === "try") {
+      for (let k = 0; k < 7; k++) {
+        const a = k / 7 * Math.PI * 2;
+        put(A, k, X - da * 6 + Math.cos(a) * 7, by + Math.sin(a) * 7);
+      }
+      line(A, (i) => ax(14 + i * 3), PH0 + 20, PH0 + PHT - 20, [7, 8, 9, 10, 11, 12, 13, 14]);
+      line(D, (i) => dx(-8 - i % 3 * 6), PH0 + 14, PH0 + PHT - 14, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    } else {
+      const maul = ph === "maul", pen = ph === "pen", n = maul ? 6 : 3;
+      for (let k = 0; k < n; k++) {
+        const a = k / n * Math.PI * 2;
+        put(A, k, ax(2 + (maul ? 2 : 1) * (k % 2)) + Math.cos(a) * 3, by + Math.sin(a) * (maul ? 4 : 3.5));
+      }
+      for (let k = n; k < 8; k++) {
+        const side = k % 2 ? open2 : -open2, d = Math.ceil((k - n + 1) / 2);
+        put(A, k, ax(6 + d * 2), by + side * (12 + d * 8));
+      }
+      line(A, (i) => ax(10 + i * 4), by + open2 * 14, by + open2 * 98, [8, 9, 10, 11, 12, 13]);
+      put(A, 14, ax(36), PYM);
+      const dd = pen ? 10 : maul ? 2 : 4;
+      for (let k = 0; k < (maul ? 5 : 2); k++) put(D, k, dx(dd + k % 2), by + (k - (maul ? 2 : 0.5)) * 5);
+      line(D, dx(dd + 3), PH0 + 14, PH0 + PHT - 14, maul ? [5, 6, 7, 8, 9, 10, 11, 12, 13] : [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+      put(D, 14, dx(36), PYM + (PYM - by) * 0.4);
+    }
+    return out;
+  }
+  var plMarkup = (st2, colors) => formation(st2).map((p) => `<g class="pl ${p.t === st2.bt ? "att" : "def"}${p.t === st2.bt && p.k === 0 ? " car" : ""}" data-t="${p.t}" data-k="${p.k}" style="transform:translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)"><circle r="4.2" fill="${colors[p.t]}"/></g>`).join("");
+  var ballMarkup = (st2) => `<g class="ball" style="transform:translate(${PX(st2.bx).toFixed(1)}px,${st2.by.toFixed(1)}px)"><ellipse class="sh" cx="1.5" cy="2.5" rx="6.5" ry="3.6"/><g transform="rotate(-25)"><ellipse class="bd" rx="7" ry="4.2"/><path class="seam" d="M-4 0H4M-2 -1.6V1.6M0 -1.9V1.9M2 -1.6V1.6"/></g></g>`;
+  var trailPts = (st2) => st2.trail.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  function capHtml(st2, names, colors) {
+    if (!st2.e) return `<b>0'</b><span>Coup d'envoi</span>`;
+    const ph = PHFR[st2.ph] || "Jeu courant", z = ZONEFR[st2.zone] || "";
+    return `<b>${st2.m}'</b><span class="who" style="--c:${colors[st2.bt]}"><i></i>${esc(names[st2.bt] || "")}</span><span>${ph}${z ? ` · ${z}` : ""}</span>`;
+  }
+  function markSvg(st2, colors, cnt, pop) {
+    const e = st2.e, t = e.t, c = colors[t];
+    if (e.type === "try") {
+      const i = cnt[t][0]++, x = t === 0 ? 396 : 24, y = PH0 + 14 + i % 12 * 13;
+      return `<g class="mk${pop ? " pop" : ""}" transform="translate(${x} ${y})"><ellipse rx="4.5" ry="3" transform="rotate(-25)" fill="${c}"/><title>${e.m}' essai de ${esc(e.who)}</title></g>`;
+    }
+    if (e.type === "pen" || e.type === "drop") {
+      const i = cnt[t][1]++, y = t === 0 ? PH0 + 5 : PH0 + PHT - 5;
+      return `<rect class="mk${pop ? " pop" : ""}" x="${PX(e.x) - 3.5}" y="${y - 3.5}" width="7" height="7" rx="1" transform="rotate(45 ${PX(e.x)} ${y})" fill="${c}"><title>${e.m}' ${e.type === "pen" ? "pénalité" : "drop"} de ${esc(e.who)}</title></rect>`;
+    }
+    return "";
+  }
+  function pitchSvg(all, colors, names, m, live) {
+    const S = vizStates(all), idx = live ? Math.min(S.length - 1, live.from - 1) : S.length - 1;
+    const st2 = idx >= 0 ? S[idx] : { bx: 50, by: PYM, bt: 0, ph: "ko", trail: [], m: 0 };
+    const cnt = [[0, 0], [0, 0]], marks = S.slice(0, idx + 1).map((s) => markSvg(s, colors, cnt, false)).join("");
+    const stripes = Array.from({ length: 10 }, (_, k) => `<rect x="${PX(k * 10)}" y="${PH0}" width="36" height="${PHT}" class="${k % 2 ? "s1" : "s2"}"/>`).join("");
+    const V = (x, c) => `<line x1="${PX(x)}" y1="${PH0}" x2="${PX(x)}" y2="${PH0 + PHT}" class="ln ${c}"/>`;
+    const lines = V(0, "goal") + V(100, "goal") + V(22, "") + V(78, "") + V(50, "") + [5, 40, 60, 95].map((x) => V(x, "dash")).join("") + [PH0 + 10, PH0 + PHT - 10].map((y) => `<line x1="${PX(0)}" y1="${y}" x2="${PX(100)}" y2="${y}" class="ln dash5"/>`).join("");
+    const posts = [0, 100].map((x, i) => `<g class="posts" data-g="${i}"><line x1="${PX(x)}" y1="${PYM - 8}" x2="${PX(x)}" y2="${PYM + 8}"/><circle class="postc" cx="${PX(x)}" cy="${PYM - 8}" r="1.8"/><circle class="postc" cx="${PX(x)}" cy="${PYM + 8}" r="1.8"/></g>`).join("");
+    const nm = (i, x, rot) => `<text class="tn" transform="translate(${x} ${PYM}) rotate(${rot})" text-anchor="middle" fill="${onC(colors[i])}" opacity=".9">${esc(names[i] || "")}</text>`;
+    const label = live ? `Terrain : ballon ${esc(names[st2.bt] || "")}, ${PHFR[st2.ph] || "jeu courant"}` : "Carte des points marqués";
+    return `<div class="pitchwrap"><svg class="pitch2d" viewBox="0 0 ${PW} ${PH0 * 2 + PHT}"${live ? ` data-live="1"` : ""} role="img" aria-label="${label}">
+      <rect x="0" y="${PH0}" width="30" height="${PHT}" class="ingoal"/><rect x="390" y="${PH0}" width="30" height="${PHT}" class="ingoal"/>${stripes}
+      <rect x="0" y="${PH0}" width="30" height="${PHT}" class="tint" fill="${colors[0]}"/><rect x="390" y="${PH0}" width="30" height="${PHT}" class="tint" fill="${colors[1]}"/>
+      ${lines}<rect x=".7" y="${PH0 + 0.7}" width="${PW - 1.4}" height="${PHT - 1.4}" rx="5" class="edge"/>${posts}${nm(0, 11, -90)}${nm(1, 409, 90)}
+      <text x="${PX(22) + 2}" y="${PH0 + PHT - 13}" class="tm">22</text><text x="${PX(50) + 2}" y="${PH0 + PHT - 13}" class="tm">50</text><text x="${PX(78) + 2}" y="${PH0 + PHT - 13}" class="tm">22</text>
+      <g class="mks">${marks}</g>${live ? `<polyline class="trail" points="${trailPts(st2)}" style="stroke:${colors[st2.bt]}"/><g class="pls">${plMarkup(st2, colors)}</g><g class="fx"></g>${ballMarkup(st2)}` : ""}
+    </svg>${live ? `<div class="vizcap">${capHtml(st2, names, colors)}</div>` : ""}</div>`;
+  }
+  function friseSvg(evs, colors, m) {
+    const W = PW, X = (t) => 10 + t / 80 * (W - 20), pos = evs.filter((e) => e.type === "pos").sort((a, b) => a.m - b.m), c = (i) => colors[i] || "#8d9aa8";
+    const end = m === void 0 ? 80 : Math.min(80, m), Y = [14, 26];
+    const blocks = pos.map((p, i) => {
+      const nx = pos[i + 1] ? pos[i + 1].m : Math.max(p.m + 1, end);
+      if (p.m > end) return "";
+      const d = p.t === 0 ? 100 - p.to : p.to, op = d <= 22 ? 0.95 : d <= 50 ? 0.7 : 0.4;
+      return `<rect class="blk" x="${X(p.m)}" y="${Y[p.t]}" width="${Math.max(1.5, X(Math.min(nx, end)) - X(p.m) - 0.5)}" height="9" rx="2" style="fill:${c(p.t)};opacity:${op}"><title>${p.m}' ${d <= 22 ? "dans les 22 adverses" : d <= 50 ? "camp adverse" : "dans son camp"} · ${p.n} phase${p.n > 1 ? "s" : ""}</title></rect>`;
+    }).join("");
+    const pts = evs.filter((e) => SCORED[e.type] && e.m <= end).map((e) => `<g transform="translate(${X(e.m)},${e.t === 0 ? 8 : 45})"><circle class="sc" r="${e.type === "try" ? 4 : 2.6}" style="fill:${c(e.t)}"/><title>${e.m}' ${e.type === "try" ? "essai" : e.type === "pen" ? "pénalité" : e.type === "drop" ? "drop" : "transformation"} ${esc(e.who)}</title></g>`).join("");
+    const ticks = [0, 20, 60, 80].map((t) => `<text x="${X(t)}" y="58" text-anchor="middle" class="tm">${t}'</text>`).join("") + `<text x="${X(40)}" y="58" text-anchor="middle" class="tm">MT</text><line x1="${X(40)}" y1="12" x2="${X(40)}" y2="37" class="half"/>`;
+    const now = m !== void 0 && m < 80 ? `<rect class="veil" x="${X(m)}" y="12" width="${X(80) - X(m)}" height="25" rx="2"/><line x1="${X(m)}" y1="4" x2="${X(m)}" y2="46" class="now"/><path class="nowh" d="M${X(m) - 3} 2h6l-3 4z"/>` : "";
+    return `<svg class="frise" viewBox="0 0 ${W} 62" role="img" aria-label="Frise des possessions"><rect x="10" y="${Y[0]}" width="${W - 20}" height="9" rx="4.5" class="lane"/><rect x="10" y="${Y[1]}" width="${W - 20}" height="9" rx="4.5" class="lane"/>${blocks}${pts}${now}${ticks}</svg>`;
+  }
+  var VIZQ = null;
+  var VIZT = [];
+  function vizHtml(evs, colors, names, m, live) {
+    if (live) {
+      VIZQ = { S: vizStates(evs), from: live.from, colors, names };
+      requestAnimationFrame(vizRun);
+    }
+    return `<div class="viz">${pitchSvg(evs, colors, names, m, live)}${friseSvg(evs, colors, m)}</div>`;
+  }
+  function vizRun() {
+    VIZT.forEach(clearTimeout);
+    VIZT = [];
+    const q = VIZQ;
+    VIZQ = null;
+    if (!q) return;
+    const svg = document.querySelector(".pitch2d[data-live]");
+    if (!svg) return;
+    const steps = q.S.slice(q.from), cnt = [[0, 0], [0, 0]];
+    q.S.slice(0, q.from).forEach((s) => markSvg(s, q.colors, cnt, false));
+    if (NOMOTION.matches) {
+      if (steps.length) applyState(svg, steps[steps.length - 1], q, cnt, false);
+      steps.forEach((s) => {
+        const mk2 = markSvg(s, q.colors, cnt, false);
+        if (mk2) svg.querySelector(".mks").insertAdjacentHTML("beforeend", mk2);
+      });
+      return;
+    }
+    steps.forEach((s, i) => VIZT.push(setTimeout(() => {
+      if (!svg.isConnected) return;
+      applyState(svg, s, q, cnt, true);
+    }, i * 450)));
+  }
+  function applyState(svg, st2, q, cnt, fx) {
+    const { colors, names } = q, c = colors[st2.bt];
+    const ball = svg.querySelector(".ball");
+    ball.style.transform = `translate(${PX(st2.bx).toFixed(1)}px,${st2.by.toFixed(1)}px)`;
+    ball.querySelector(".bd").setAttribute("fill", c);
+    const tr = svg.querySelector(".trail");
+    tr.setAttribute("points", trailPts(st2));
+    tr.style.stroke = c;
+    formation(st2).forEach((p) => {
+      const g = svg.querySelector(`.pl[data-t="${p.t}"][data-k="${p.k}"]`);
+      if (!g) return;
+      g.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+      g.classList.toggle("att", p.t === st2.bt);
+      g.classList.toggle("def", p.t !== st2.bt);
+      g.classList.toggle("car", p.t === st2.bt && p.k === 0);
+    });
+    const cap = svg.parentNode.querySelector(".vizcap");
+    if (cap) cap.innerHTML = capHtml(st2, names, colors);
+    const mk2 = markSvg(st2, colors, cnt, fx);
+    if (mk2) svg.querySelector(".mks").insertAdjacentHTML("beforeend", mk2);
+    if (fx && st2.flash) vizFlash(svg, st2.flash, colors, names);
+  }
+  function vizFlash(svg, f, colors, names) {
+    const fx = svg.querySelector(".fx"), wrap = svg.parentNode, c = colors[f.t] || "#fff";
+    const add = (html, ms) => {
+      fx.insertAdjacentHTML("beforeend", html);
+      const el = fx.lastElementChild;
+      VIZT.push(setTimeout(() => el.remove(), ms));
+      return el;
+    };
+    const big = (txt, ms) => {
+      wrap.insertAdjacentHTML("beforeend", `<div class="bigfx" style="--c:${c};color:${onC(c) === "#fff" ? "#fff" : "#fff"}">${txt}</div>`);
+      const el = wrap.lastElementChild;
+      VIZT.push(setTimeout(() => el.remove(), ms || 1700));
+    };
+    if (f.kind === "try") {
+      add(`<circle class="ring" cx="${f.x}" cy="${f.y}" r="6" stroke="${c}"/>`, 1200);
+      add(`<circle class="ring" cx="${f.x}" cy="${f.y}" r="6" stroke="#fff" style="animation-delay:.15s"/>`, 1400);
+      big("ESSAI !");
+    } else if (f.kind === "kick") {
+      const gx = PX(f.t === 0 ? 100 : 0), gy = PYM, ok = f.ok, mx = (f.x + gx) / 2, my = Math.min(f.y, gy) - 28, ex = ok ? gx : gx + (f.t === 0 ? 6 : -6), ey = ok ? gy : gy + (f.y < gy ? -16 : 16);
+      add(`<path class="arc" d="M${f.x} ${f.y} Q${mx} ${my} ${ex} ${ey}" stroke="${c}"/>`, 1500);
+      const g = add(`<g><ellipse rx="4.5" ry="2.8" fill="${c}" stroke="#fff" stroke-width=".8" transform="rotate(-25)"/><animateMotion dur=".85s" begin="indefinite" fill="freeze" path="M${f.x} ${f.y} Q${mx} ${my} ${ex} ${ey}"/></g>`, 1500);
+      const am = g.querySelector("animateMotion");
+      if (am && am.beginElement) am.beginElement();
+      const posts = svg.querySelector(`.posts[data-g="${f.t === 0 ? 1 : 0}"]`);
+      VIZT.push(setTimeout(() => {
+        posts.classList.add(ok ? "good" : "bad");
+        big(ok ? f.type === "conv" ? "+2" : f.type === "drop" ? "DROP !" : "+3" : "Raté", 1300);
+        VIZT.push(setTimeout(() => posts.classList.remove("good", "bad"), 1200));
+      }, 850));
+    } else if (f.kind === "card") add(`<rect class="card" x="${f.x - 3}" y="${f.y - 10}" width="6" height="8" rx="1" fill="#f3d53a"/>`, 1700);
+    else if (f.kind === "spark") add(`<circle class="ring thin" cx="${f.x}" cy="${f.y}" r="5" stroke="${c}"/>`, 900);
+  }
+  if (location.hostname === "localhost") window.__viz = { vizFlash, vizStates, formation, applyState, get timers() {
+    return VIZT.length;
+  } };
   var CLS = "notesRugby2026.club.v1";
   var CS = null;
   var CP = [];
@@ -11037,8 +11289,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     CP.length = 0;
     CU.clear();
     CS.u.pl.forEach((p, i) => {
-      const s = CSTAT.get(p.k), src = s ? s.src : null, cl = CS.u.clubs[p.cc];
-      Object.assign(p, { key: p.k, code: p.nat, color: cl ? cl.color : "#8d9aa8", club: cl ? cl.name : p.cc === "FA" ? "Sans club" : p.cc, team: cl ? cl.name : "", photo: src && src.photo || void 0, hl: p.hl0 || src && src.hl || "", just: p.just0 || src && src.just || "", _id: "c" + i, _spec: null });
+      const s = CSTAT.get(p.k), src = s ? s.src : null, cl2 = CS.u.clubs[p.cc];
+      Object.assign(p, { key: p.k, code: p.nat, color: cl2 ? cl2.color : "#8d9aa8", club: cl2 ? cl2.name : p.cc === "FA" ? "Sans club" : p.cc, team: cl2 ? cl2.name : "", photo: src && src.photo || void 0, hl: p.hl0 || src && src.hl || "", just: p.just0 || src && src.just || "", _id: "c" + i, _spec: null });
       CP.push(p);
       CU.set(p.k, p);
     });
@@ -12018,7 +12270,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function careerTab() {
     const c = CS.u.clubs[CS.club];
     const palm = CS.palm.length ? `<ul class="palm">${CS.palm.map((x) => `<li><b>${x.yr}-${String(x.yr + 1).slice(2)}</b> ${esc(x.title)} <span>· objectif « ${esc(x.obj)} » ${x.met ? "atteint" : "manqué"}</span></li>`).join("")}</ul>` : `<p class="mine-note">Aucune saison terminée.</p>`;
-    const champs = Object.values(CS.u.clubs).flatMap((cl) => cl.palm.filter((x) => x.rank === 1).map((x) => `${x.yr}-${String(x.yr + 1).slice(2)} : ${cl.name}`));
+    const champs = Object.values(CS.u.clubs).flatMap((cl2) => cl2.palm.filter((x) => x.rank === 1).map((x) => `${x.yr}-${String(x.yr + 1).slice(2)} : ${cl2.name}`));
     const newsHtml = CS.news.length ? `<ul class="news">${CS.news.slice(0, 30).map((n) => `<li class="${n.c}"><span class="d">${esc(n.d)}</span><span>${esc(n.t)}</span></li>`).join("")}</ul>` : "";
     return `<article class="sheet fan"><div class="head"><h3><i style="background:${c.color}"></i>Carrière · ${esc(c.name)}</h3><div class="k"><span><b>${CS.seasons}</b>saison${CS.seasons > 1 ? "s" : ""}</span><span><b>${CS.palm.filter((x) => x.rank === 1).length}</b>titre${CS.palm.filter((x) => x.rank === 1).length > 1 ? "s" : ""}</span><span><b>${CS.conf} %</b>confiance</span></div><div class="actions"><button class="btn" type="button" data-act="club-new">Nouvelle carrière</button></div></div>
       ${prezView()}

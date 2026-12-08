@@ -1,7 +1,7 @@
 // Notes Rugby 2026 : service worker pour l'usage hors ligne.
 // La page (index.html) est servie réseau d'abord, cache en secours, pour recevoir les mises à jour ;
 // les autres fichiers du même site (icônes, manifeste) sont servis depuis le cache d'abord.
-const CACHE = "notes-rugby-v40";
+const CACHE = "notes-rugby-v41";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
