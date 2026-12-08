@@ -1,0 +1,17 @@
+{
+  "name": "Rugby Manager 26",
+  "short_name": "Rugby Manager",
+  "description": "Sélectionneur national, équipe fantasy et carrière en club avec les notes 2026 de 580 internationaux.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1512",
+  "theme_color": "#0c1512",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
