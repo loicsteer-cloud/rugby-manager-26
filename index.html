@@ -619,6 +619,36 @@ footer ul{columns:2;gap:30px;padding-left:18px;margin:8px 0}
 .srow .bar i{display:block;height:100%}
 @media (max-width:720px){.viz{padding:4px 10px 6px;gap:8px}.vizcap{font-size:12px}.bigfx{font-size:30px}.mstats{margin:0 10px 10px}.srow{grid-template-columns:44px 1fr 44px;font-size:12px}}
 
+/* Ligue entre amis */
+.lobby .room.lg-create{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:stretch}
+.lobby .room.lg-create input{grid-column:1/-1}
+.lg-code{font:700 15px var(--display);letter-spacing:.06em;color:var(--gold-1);user-select:all}
+.lg-bar{justify-content:space-between}
+.lg-day .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.lg-day .info .status{display:inline-block;margin-top:4px}
+.lg-feed{list-style:none;margin:0;padding:10px 18px 14px;display:grid;gap:5px;font-size:14px}
+.lg-feed li small{color:var(--muted);margin-right:6px;font-size:12px}
+.lg-res li.mine{outline:1px solid var(--gold-2)}
+.lg-res li.lg-report{display:block;grid-column:1/-1;background:transparent;padding:0}
+.lg-res li.lg-report .score{margin-top:6px}
+.lg-res li.lg-report .two{padding:0}
+@media (max-width:720px){.lg-day .btns{justify-content:flex-start}}
+
+/* Éditeur de données */
+.ver.pk{background:var(--accent);color:#1a1405;border-color:var(--accent)}
+.ed-filters{gap:8px}
+.ed-form{margin:0;padding:12px 14px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line-solid)}
+.ed-form h5{margin:0 0 10px;font:600 15px var(--display);text-transform:uppercase;letter-spacing:.04em}
+.ed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 10px}
+.ed-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.ed-f.ed-wide{grid-column:1/-1}
+.ed-f input[type=color]{padding:2px 4px;height:36px}
+.ed-form .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ed-pick .list{max-height:40vh}
+.lobby .room.applied{border-color:var(--gold-2)}
+.lobby .room .btns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+@media (max-width:720px){.ed-grid{grid-template-columns:1fr 1fr}.lobby .room .btns{margin-left:0;flex-basis:100%}}
+
 /* Mode Club (pilote Top 14) : choix du club, finances, mercato, carrière */
 .clubs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;padding:14px 18px 18px}
 .clubcard{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;background:var(--panel-2);border:1px solid var(--line-solid);border-top:4px solid var(--cc,#888);color:var(--text);font:inherit;text-align:left;cursor:pointer}
@@ -704,7 +734,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
 <body>
 <header class="top">
   <div class="wrap bar">
-    <button class="brand" type="button" data-nav="home"><span class="kicker">Saison 2026 · <b class="ver" title="Version du jeu">v44</b></span><strong>Rugby Manager 26</strong></button>
+    <button class="brand" type="button" data-nav="home"><span class="kicker">Saison 2026 · <b class="ver" title="Version du jeu">v45</b> <b class="ver pk" id="packTag" hidden></b></span><strong>Rugby Manager 26</strong></button>
     <nav class="mainnav" aria-label="Sections">
       <button type="button" data-nav="home">Accueil</button>
       <button type="button" data-nav="nation">Sélectionneur</button>
@@ -730,6 +760,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       <button type="button" data-nav="cards"><b>Cartes des joueurs</b><span>580 fiches notées sur 100, six sous-notes, compétences de poste et justification.</span></button>
       <button type="button" data-nav="sheet"><b>Feuilles de match</b><span>Le XV type, le banc et les réservistes de chaque nation, modifiables.</span></button>
       <button type="button" data-nav="mine"><b>Mon équipe type</b><span>Votre sélection mondiale, à partager ou à recharger dans le fantasy.</span></button>
+      <button type="button" data-nav="editor"><b>Éditeur de données</b><span id="editorHint">Corrigez une note, ajoutez un joueur ou un club, partagez votre pack avec la communauté.</span></button>
       <button type="button" id="installBtn" hidden><b>📲 Installer l'application</b><span id="installHint">Icône sur l'écran d'accueil, plein écran, fonctionne hors ligne.</span></button>
     </div>
   </div>
@@ -816,6 +847,12 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     <h2>Mode Club · Carrière</h2>
     <details class="about"><summary>Les règles du jeu</summary><p class="sub">Prenez les rênes d'un club de Top 14, de Pro D2, d'URC, de Premiership ou d'une franchise de Super Rugby Pacific (saison 2026-2027) : héritez de son effectif et de sa masse salariale, disputez la saison au format réel de son championnat (journées, phase finale, finale), recrutez pendant les fenêtres de mercato et construisez une carrière sur plusieurs saisons, avec vieillissement, retraites, jeunes de l'académie et un président dont les exigences montent avec les résultats. Autour de vous, le monde vit : les cinq championnats simulés en parallèle, montées et descentes entre Top 14 et Pro D2, Champions Cup et Challenge Cup, fenêtres internationales (Rugby Championship, tournée d'automne, Six Nations) qui vous privent de vos internationaux, clubs IA qui recrutent et vendent entre eux (onglet Monde).</p></details>
     <div class="sheets" id="club"></div>
+  </section>
+
+  <section class="block" id="editorBlock" hidden>
+    <h2>Éditeur de données</h2>
+    <details class="about"><summary>Comment ça marche</summary><p class="sub">Les notes et fiches du jeu sont une base commune ; l'éditeur vous laisse la corriger et la compléter sans la casser : chaque changement est une différence enregistrée dans votre « pack », réappliquée par-dessus les données de base à chaque ouverture. Un joueur renommé garde son identifiant, rien n'est supprimé, vos compositions, saisons et carrières restent valables (les carrières déjà créées gardent toutefois leurs propres copies des joueurs et des clubs). Publiez votre pack pour que d'autres l'appliquent, ou appliquez les leurs ; chacun choisit ce qu'il active dans son navigateur.</p></details>
+    <div class="sheets" id="editor"></div>
   </section>
 
   <section class="block" id="statsBlock">
@@ -8129,6 +8166,16 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   ];
 
   // src/engine/rng.js
+  function makeRng(seed) {
+    let a = (typeof seed === "string" ? seedFrom(seed) : seed >>> 0) || 2654435769;
+    return () => {
+      a |= 0;
+      a = a + 1831565813 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
   function seedFrom(s) {
     let h = 2166136261;
     for (const c of String(s)) {
@@ -8180,6 +8227,26 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   var BENCH = [[2], [1, 3], [1, 3], [4, 5], [6, 7, 8], [9], [10, 12, 13], [11, 14, 15]];
   var RES = [[1, 3], [2], [4, 5], [6, 7, 8], [9], [10, 12, 13], [11, 14, 15]];
   var SUBMAP = { 16: [2], 17: [1], 18: [3], 19: [4, 5], 20: [6, 7, 8], 21: [9], 22: [10, 12, 13], 23: [11, 14, 15] };
+  function defaultLineup(tp) {
+    const used = /* @__PURE__ */ new Set(), xv2 = {}, bench = {};
+    const free = () => tp.filter((p) => !used.has(p.key)).sort((a, b) => b.ovr - a.ovr);
+    for (let n = 1; n <= 15; n++) {
+      const f = free();
+      const p = f.find((q) => !q.sub && q.n === n) || f.find((q) => q.n === n) || f.find((q) => NEAR[n].includes(q.n)) || f[0];
+      if (p) {
+        xv2[n] = p;
+        used.add(p.key);
+      }
+    }
+    const pool = free();
+    for (let i = 0; i < 8; i++) {
+      if (!pool.length) break;
+      let j = pool.findIndex((q) => BENCH[i].includes(q.n));
+      if (j < 0) j = 0;
+      bench[16 + i] = pool.splice(j, 1)[0];
+    }
+    return { xv: xv2, bench, reserve: pool.sort((a, b) => a.n - b.n || b.ovr - a.ovr) };
+  }
 
   // src/engine/spec.js
   var SPECKEYS = {
@@ -9479,6 +9546,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     return a[Math.floor(rnd2() * a.length)];
   };
   function guessAge(p) {
+    if (Number.isInteger(p.age) && p.age >= 16 && p.age <= 45) return p.age;
     const h = seedFrom(p.name || "");
     const a = 22 + h % 11;
     return p.ovr >= 86 ? clampN3(25, 31, a) : a;
@@ -10857,8 +10925,555 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     return added;
   }
 
+  // src/engine/league.js
+  var LEAGUE_SIZES = [4, 6, 8, 10, 12];
+  var LEAGUE_DELAYS = [0, 24, 48, 72, 168];
+  var LEAGUE_FAN = { budget: 165, maxNat: 7, size: 30 };
+  var LG_KO_LABEL = { semi: "Demi-finales", final: "Finale" };
+  var memberKey = (uid) => "m_" + uid;
+  var subKey = (uid) => "s_" + uid;
+  function membersOf(doc) {
+    const out = [];
+    Object.keys(doc || {}).forEach((k) => {
+      if (!k.startsWith("m_")) return;
+      const m = doc[k];
+      if (!m || typeof m !== "object" || typeof m.uid !== "string") return;
+      out.push(m);
+    });
+    return out.sort((a, b) => (a.ts || 0) - (b.ts || 0) || (a.uid < b.uid ? -1 : 1));
+  }
+  var memberOf = (doc, uid) => doc && doc[memberKey(uid)] || null;
+  function subOf(doc, uid, season2, day) {
+    const s = doc && doc[subKey(uid)];
+    if (!s || typeof s !== "object" || s.season !== season2 || s.day !== day || typeof s.code !== "string") return null;
+    return s;
+  }
+  function pickAi(nations, n, seed, exclude) {
+    const ex = new Set(exclude || []);
+    const pool = nations.filter((c) => !ex.has(c)).slice();
+    const rnd2 = makeRng(seed + ":ai");
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd2() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, Math.max(0, n));
+  }
+  function teamIds(doc) {
+    const hum = membersOf(doc).map((m) => m.uid);
+    return hum.concat(Array.isArray(doc.ai) ? doc.ai : []);
+  }
+  var isHuman = (id) => typeof id === "string" && id.length > 3 && !/^[A-Z]{3}$/.test(id);
+  function leagueRR(ids, seed, double) {
+    const arr = ids.slice();
+    const rnd2 = makeRng(seed + ":cal");
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd2() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    if (arr.length % 2) arr.push(null);
+    const n = arr.length, rounds = [], home = {}, away = {};
+    for (let r = 0; r < n - 1; r++) {
+      const ms = [];
+      for (let i = 0; i < n / 2; i++) {
+        let h = arr[i], a = arr[n - 1 - i];
+        if (h === null || a === null) continue;
+        const bal = (id) => (home[id] || 0) - (away[id] || 0);
+        if (bal(h) > bal(a) || bal(h) === bal(a) && (i === 0 && r % 2 || i > 0 && (r + i) % 2)) [h, a] = [a, h];
+        home[h] = (home[h] || 0) + 1;
+        away[a] = (away[a] || 0) + 1;
+        ms.push({ h, a });
+      }
+      rounds.push(ms);
+      arr.splice(1, 0, arr.pop());
+    }
+    if (double) rounds.push(...rounds.map((ms) => ms.map((m) => ({ h: m.a, a: m.h }))));
+    return rounds;
+  }
+  var regularRounds = (doc) => leagueRR(teamIds(doc), String(doc.seed || doc.id || ""), !!doc.double);
+  function nDays(doc) {
+    return regularRounds(doc).length + (doc.ko ? 2 : 0);
+  }
+  function dayLabel(doc, day) {
+    const nr = regularRounds(doc).length;
+    if (day < nr) return `J${day + 1}`;
+    return day === nr ? LG_KO_LABEL.semi : LG_KO_LABEL.final;
+  }
+  function leagueTable(ids, results) {
+    const rows = {};
+    ids.forEach((id) => rows[id] = { id, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, bo: 0, bd: 0, pts: 0 });
+    (results || []).forEach((day) => (day || []).forEach((m) => {
+      const H = rows[m.h], A = rows[m.a];
+      if (!H || !A) return;
+      H.p++;
+      A.p++;
+      H.pf += m.hs;
+      H.pa += m.as;
+      A.pf += m.as;
+      A.pa += m.hs;
+      if (m.hs > m.as) {
+        H.w++;
+        A.l++;
+        H.pts += 4;
+        if (m.as >= m.hs - 7) {
+          A.bd++;
+          A.pts++;
+        }
+      } else if (m.hs < m.as) {
+        A.w++;
+        H.l++;
+        A.pts += 4;
+        if (m.hs >= m.as - 7) {
+          H.bd++;
+          H.pts++;
+        }
+      } else {
+        H.d++;
+        A.d++;
+        H.pts += 2;
+        A.pts += 2;
+      }
+      if (m.ht >= 4) {
+        H.bo++;
+        H.pts++;
+      }
+      if (m.at >= 4) {
+        A.bo++;
+        A.pts++;
+      }
+    }));
+    return ids.map((id) => rows[id]).sort((a, b) => b.pts - a.pts || b.pf - b.pa - (a.pf - a.pa) || b.pf - a.pf || (a.id < b.id ? -1 : 1));
+  }
+  function regularTable(doc) {
+    const nr = regularRounds(doc).length;
+    return leagueTable(teamIds(doc), (doc.results || []).slice(0, nr));
+  }
+  var winner2 = (m) => m.hs > m.as ? m.h : m.hs < m.as ? m.a : m.pen ? m.pen : m.h;
+  function fixturesFor(doc, day) {
+    const rounds = regularRounds(doc), nr = rounds.length;
+    if (day < nr) return rounds[day];
+    if (!doc.ko) return null;
+    const res = doc.results || [];
+    if (day === nr) {
+      const t = regularTable(doc);
+      if (t.length < 4) return null;
+      return [{ h: t[0].id, a: t[3].id }, { h: t[1].id, a: t[2].id }];
+    }
+    if (day === nr + 1) {
+      const semi = res[nr];
+      if (!semi || semi.length < 2) return null;
+      const w1 = winner2(semi[0]), w2 = winner2(semi[1]);
+      return [{ h: w1, a: w2, neutral: true }];
+    }
+    return null;
+  }
+  function championOf(doc) {
+    const nr = regularRounds(doc).length, res = doc.results || [];
+    if (doc.ko && res[nr + 1] && res[nr + 1][0]) return winner2(res[nr + 1][0]);
+    if (!doc.ko && res.length >= nr && nr > 0) return regularTable(doc)[0].id;
+    return null;
+  }
+  var seasonOver = (doc) => (doc.results || []).length >= nDays(doc);
+  var leagueSeed = (id, season2) => seedFrom(`${id}:${season2}`).toString(36);
+  var roundSeed = (doc, day) => `${doc.id || ""}:${doc.season || 1}:${day}:${doc.seed || ""}`;
+  function dayState(doc, now) {
+    now = now || Date.now();
+    const day = doc.day || 0, season2 = doc.season || 1, humans = membersOf(doc), fixtures = fixturesFor(doc, day) || [];
+    const playing = new Set(fixtures.flatMap((m) => [m.h, m.a]));
+    const concerned = humans.filter((m) => playing.has(m.uid));
+    const validated = concerned.filter((m) => subOf(doc, m.uid, season2, day)).map((m) => m.uid);
+    const missing = concerned.filter((m) => !validated.includes(m.uid)).map((m) => m.uid);
+    const delay = +doc.delay || 0, dayTs = +doc.dayTs || 0;
+    const autoAt = delay > 0 && dayTs ? dayTs + delay * 36e5 : null;
+    const allIn = missing.length === 0;
+    const over = seasonOver(doc) || !fixtures.length;
+    return { day, season: season2, fixtures, concerned: concerned.map((m) => m.uid), validated, missing, autoAt, allIn, over, canSim: !over && (allIn || autoAt !== null && now >= autoAt), label: dayLabel(doc, day) };
+  }
+  function autoSquad(pool, o) {
+    o = Object.assign({}, LEAGUE_FAN, o || {});
+    const price2 = o.price || ((p) => Math.max(1, Math.round(3.5 * Math.pow(1.1, p.ovr - 78) * 2) / 2));
+    const slots = [];
+    for (let n = 1; n <= 15; n++) slots.push({ n, kind: "xv", grp: [n], w: 1 });
+    for (let n = 16; n <= 23; n++) slots.push({ n, kind: "bench", grp: BENCH[n - 16], w: 0.5 });
+    for (let n = 24; n <= 30; n++) slots.push({ n, kind: "res", grp: RES[n - 24], w: 0.2 });
+    const sorted = pool.slice().sort((a, b) => b.ovr - a.ovr || price2(a) - price2(b) || b.men - a.men || (a.key < b.key ? -1 : 1));
+    const used = /* @__PURE__ */ new Set(), nat2 = {}, pick2 = {};
+    const add = (s, p) => {
+      pick2[s.n] = p;
+      used.add(p.key);
+      nat2[p.code] = (nat2[p.code] || 0) + 1;
+    };
+    const drop = (p) => {
+      used.delete(p.key);
+      nat2[p.code]--;
+    };
+    slots.forEach((s) => {
+      const p = sorted.find((q) => s.grp.includes(q.n) && !used.has(q.key) && (!o.maxNat || (nat2[q.code] || 0) < o.maxNat));
+      if (p) add(s, p);
+    });
+    const cost = () => Object.values(pick2).reduce((s, p) => s + price2(p), 0);
+    if (o.budget) for (let guard = 0; guard < 300 && cost() > o.budget; guard++) {
+      let best = null;
+      slots.forEach((s) => {
+        const cur = pick2[s.n];
+        if (!cur) return;
+        sorted.forEach((q) => {
+          if (!s.grp.includes(q.n) || used.has(q.key) || price2(q) >= price2(cur)) return;
+          if (o.maxNat && q.code !== cur.code && (nat2[q.code] || 0) >= o.maxNat) return;
+          const r = s.w * (cur.ovr - q.ovr) / (price2(cur) - price2(q));
+          if (!best || r < best.r || r === best.r && price2(cur) - price2(q) > price2(best.cur) - price2(best.q)) best = { s, q, cur, r };
+        });
+      });
+      if (!best) break;
+      drop(best.cur);
+      add(best.s, best.q);
+    }
+    const m = { xv: {}, bench: {}, res: {} };
+    slots.forEach((s) => {
+      if (pick2[s.n]) m[s.kind][s.n] = pick2[s.n].key;
+    });
+    return m;
+  }
+  function nationSquad(pool) {
+    const L = defaultLineup(pool), m = { xv: {}, bench: {}, res: {} };
+    for (let n = 1; n <= 15; n++) if (L.xv[n]) m.xv[n] = L.xv[n].key;
+    for (let n = 16; n <= 23; n++) if (L.bench[n]) m.bench[n] = L.bench[n].key;
+    const rest = L.reserve.slice().sort((a, b) => b.ovr - a.ovr);
+    for (let i = 0; i < 7; i++) {
+      let j = rest.findIndex((q) => RES[i].includes(q.n));
+      if (j < 0) j = 0;
+      const p = rest.splice(j, 1)[0];
+      if (p) m.res[24 + i] = p.key;
+    }
+    return m;
+  }
+  function validSquad(L, mode, o) {
+    o = Object.assign({}, LEAGUE_FAN, o || {});
+    const xv2 = [], bench = [];
+    for (let n = 1; n <= 15; n++) if (L.xv[n]) xv2.push(L.xv[n]);
+    for (let n = 16; n <= 23; n++) if (L.bench[n]) bench.push(L.bench[n]);
+    if (xv2.length < 15 || bench.length < 8) return { ok: false, why: "feuille de match incomplète" };
+    const all = xv2.concat(bench, Object.values(L.res || {}).filter(Boolean));
+    const keys = new Set(all.map((p) => p.key));
+    if (keys.size !== all.length) return { ok: false, why: "joueur en double" };
+    if (mode === "nation") {
+      if (all.some((p) => p.code !== o.nat)) return { ok: false, why: "joueur d'une autre nation" };
+      return { ok: true };
+    }
+    const price2 = o.price || ((p) => Math.max(1, Math.round(3.5 * Math.pow(1.1, p.ovr - 78) * 2) / 2));
+    const cost = all.reduce((s, p) => s + price2(p), 0);
+    if (cost > o.budget + 1e-9) return { ok: false, why: "budget dépassé" };
+    const nat2 = {};
+    all.forEach((p) => nat2[p.code] = (nat2[p.code] || 0) + 1);
+    if (Object.values(nat2).some((v) => v > o.maxNat)) return { ok: false, why: `plus de ${o.maxNat} joueurs d'une même nation` };
+    return { ok: true };
+  }
+  var compactEv = (e) => {
+    const o = { m: e.m, t: e.t, type: e.type };
+    ["who", "key", "sc", "assist", "out", "txt", "dec", "by", "x", "to", "ph", "zone", "n"].forEach((k) => {
+      if (e[k] !== void 0 && e[k] !== null && e[k] !== "") o[k] = e[k];
+    });
+    return o;
+  };
+  var numStats = (s) => {
+    const c = {};
+    Object.keys(s || {}).forEach((k) => {
+      if (typeof s[k] === "number") c[k] = s[k];
+    });
+    return c;
+  };
+  var sheetOf = (sq) => sq.filter((x) => x.p !== PH).map((x) => ({ key: x.p.key, n: x.n, bn: x.benchNo || null, start: !!x.start, min: x.min, tries: x.tries, assists: x.assists, conv: x.conv, pen: x.pen_, drop: x.drop, breaks: x.breaks || 0, metres: x.metres || 0, tackles: x.tackles || 0, missed: x.missed || 0, turn: x.turn, offl: x.offl || 0, yc: x.yc, carries: x.carries || 0, kicks: x.kicks || 0, kickm: x.kickm || 0, steals: x.steals || 0, pens: x.pens || 0, lo: x.lo || 0, motm: !!x.motm, pts: x.pts, note: x.note }));
+  var topOf = (sq) => sq.filter((x) => x.p !== PH && x.min > 0).sort((a, b) => b.note - a.note || b.pts - a.pts || (a.p.key < b.p.key ? -1 : 1)).slice(0, 5).map((x) => ({ key: x.p.key, pts: x.pts, note: x.note }));
+  function simRound(fixtures, sideOf2, seed, keep) {
+    keep = keep || isHuman;
+    return fixtures.map((f, i) => {
+      const H = sideOf2(f.h, !!f.neutral), A = sideOf2(f.a, !!f.neutral);
+      if (f.neutral) {
+        H.neutral = true;
+        A.neutral = true;
+      }
+      const s = `${seed}:${i}`, r = simMatch(H, A, { rnd: makeRng(s), seed: s });
+      const o = { h: f.h, a: f.a, hs: r.hs, as: r.as, ht: r.ht, at: r.at, htsc: r.htsc };
+      if (f.neutral) o.neutral = true;
+      if (o.hs === o.as && f.neutral) o.pen = makeRng(s + ":tab")() < 0.5 ? f.h : f.a;
+      if (keep(f.h) || keep(f.a)) {
+        o.motm = r.motm ? { name: r.motm.name, team: r.motm.team, pts: r.motm.pts, note: r.motm.note } : null;
+        o.top = [topOf(r.sq[0]), topOf(r.sq[1])];
+        o.stats = [numStats(r.stats[0]), numStats(r.stats[1])];
+        o.ev = r.ev.map(compactEv);
+        o.sq = [keep(f.h) ? sheetOf(r.sq[0]) : null, keep(f.a) ? sheetOf(r.sq[1]) : null];
+      }
+      return o;
+    });
+  }
+  var scoreOnly = (m) => {
+    const o = { h: m.h, a: m.a, hs: m.hs, as: m.as, ht: m.ht, at: m.at };
+    if (m.neutral) o.neutral = true;
+    if (m.pen) o.pen = m.pen;
+    return o;
+  };
+  function rollLeague(doc, nameOf) {
+    const champ = championOf(doc), t = regularTable(doc), season2 = doc.season || 1;
+    const palm = (doc.palm || []).concat([{ season: season2, champion: champ, name: champ ? nameOf(champ) : "", table: t.slice(0, 3).map((r) => ({ id: r.id, name: nameOf(r.id), pts: r.pts })), date: Date.now() }]);
+    const patch = { season: season2 + 1, day: 0, dayTs: Date.now(), results: [], status: "run", palm, seed: leagueSeed(doc.id, season2 + 1) };
+    membersOf(doc).forEach((m) => {
+      patch[subKey(m.uid)] = null;
+    });
+    return patch;
+  }
+
+  // src/engine/packs.js
+  var PACK_V = 1;
+  var NOTE_KEYS = ["ovr", "pui", "vit", "tec", "def", "pie", "men"];
+  var PLAYER_FIELDS = NOTE_KEYS.concat(["n", "name", "club", "age", "caps", "hl", "just"]);
+  var CLUB_FIELDS = ["club", "ville", "color", "stade", "budget", "prestige", "lvl", "bilan"];
+  var PACK_LG = ["T14", "PD2", "URC", "PREM", "SRP"];
+  var isInt = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+  var isStr = (v, n) => typeof v === "string" && v.trim().length > 0 && v.length <= n;
+  var isColor = (v) => /^#[0-9a-f]{6}$/i.test(v || "");
+  var newPack = (name, author) => ({ v: PACK_V, name: String(name || "Mon pack").slice(0, 40), author: String(author || "").slice(0, 30), date: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), ops: [] });
+  var packCount = (pack) => pack && Array.isArray(pack.ops) ? pack.ops.length : 0;
+  function packSummary(pack) {
+    const s = { players: 0, added: 0, clubs: 0, addedClubs: 0 };
+    (pack && pack.ops || []).forEach((o) => {
+      if (o.op === "player") s.players++;
+      else if (o.op === "addPlayer") s.added++;
+      else if (o.op === "club") s.clubs++;
+      else if (o.op === "addClub") s.addedClubs++;
+    });
+    return s;
+  }
+  var opTarget = (o) => o.op === "player" ? `p:${o.key}` : o.op === "addPlayer" ? `ap:${o.team}|${o.p && o.p.name}` : o.op === "club" ? `c:${o.lg}:${o.code}` : o.op === "addClub" ? `ac:${o.club && o.club.code}` : "";
+  function mergeOp(pack, op) {
+    const t = opTarget(op), i = pack.ops.findIndex((o) => opTarget(o) === t);
+    if (i < 0) {
+      pack.ops.push(op);
+      return pack;
+    }
+    const cur = pack.ops[i];
+    if (op.op === "player" || op.op === "club") cur.set = Object.assign({}, cur.set, op.set);
+    else pack.ops[i] = op;
+    return pack;
+  }
+  function dropOp(pack, target) {
+    pack.ops = pack.ops.filter((o) => opTarget(o) !== target);
+    return pack;
+  }
+  function validatePack(pack, ctx2) {
+    const errors = [];
+    if (!pack || typeof pack !== "object" || !Array.isArray(pack.ops)) return { ok: false, errors: ["pack illisible"] };
+    if (pack.v !== PACK_V) errors.push(`version de pack inconnue (${pack.v})`);
+    if (!isStr(pack.name || "x", 40)) errors.push("nom trop long");
+    if (pack.ops.length > 500) errors.push("plus de 500 modifications");
+    const teams = new Map((ctx2.DATA || []).map((t) => [t.code, t]));
+    const keys = /* @__PURE__ */ new Set();
+    (ctx2.DATA || []).forEach((t) => t.players.forEach((p) => keys.add(p._k || t.code + "|" + p.name)));
+    const clubCodes = /* @__PURE__ */ new Set();
+    (ctx2.CLUBS || []).forEach((c) => clubCodes.add(c.code));
+    Object.keys(ctx2.WORLD || {}).forEach((lg) => (ctx2.WORLD[lg] || []).forEach((c) => clubCodes.add(Array.isArray(c) ? c[1] : c.code)));
+    const checkPlayer = (set, where, full) => {
+      Object.keys(set).forEach((k) => {
+        if (!PLAYER_FIELDS.includes(k)) errors.push(`${where} : champ inconnu « ${k} »`);
+      });
+      NOTE_KEYS.forEach((k) => {
+        if (set[k] !== void 0 && !isInt(set[k], 1, 99)) errors.push(`${where} : ${k.toUpperCase()} doit être un entier de 1 à 99`);
+        else if (full && set[k] === void 0) errors.push(`${where} : ${k.toUpperCase()} manquant`);
+      });
+      if (set.n !== void 0 && !isInt(set.n, 1, 15)) errors.push(`${where} : poste (numéro) de 1 à 15`);
+      else if (full && set.n === void 0) errors.push(`${where} : poste manquant`);
+      if (set.name !== void 0 && !isStr(set.name, 40)) errors.push(`${where} : nom vide ou trop long`);
+      if (set.club !== void 0 && !isStr(set.club, 40)) errors.push(`${where} : club vide ou trop long`);
+      if (set.age !== void 0 && !isInt(set.age, 16, 45)) errors.push(`${where} : âge de 16 à 45`);
+      if (set.caps !== void 0 && !isInt(set.caps, 0, 200)) errors.push(`${where} : sélections de 0 à 200`);
+      if (set.hl !== void 0 && (typeof set.hl !== "string" || set.hl.length > 160)) errors.push(`${where} : accroche trop longue`);
+      if (set.just !== void 0 && (typeof set.just !== "string" || set.just.length > 600)) errors.push(`${where} : justification trop longue`);
+    };
+    const seenAdd = /* @__PURE__ */ new Set();
+    pack.ops.forEach((o, i) => {
+      const where = `modification ${i + 1}`;
+      if (!o || typeof o !== "object") {
+        errors.push(`${where} : illisible`);
+        return;
+      }
+      if (o.op === "player") {
+        if (!keys.has(o.key)) errors.push(`${where} : joueur inconnu « ${o.key} »`);
+        if (!o.set || typeof o.set !== "object" || !Object.keys(o.set).length) errors.push(`${where} : rien à modifier`);
+        else checkPlayer(o.set, where, false);
+      } else if (o.op === "addPlayer") {
+        if (!teams.has(o.team)) errors.push(`${where} : nation inconnue « ${o.team} »`);
+        if (!o.p || typeof o.p !== "object") {
+          errors.push(`${where} : fiche manquante`);
+          return;
+        }
+        checkPlayer(o.p, where, true);
+        if (!isStr(o.p.name, 40)) errors.push(`${where} : nom manquant`);
+        if (!isStr(o.p.club, 40)) errors.push(`${where} : club manquant`);
+        const k = `${o.team}|${o.p.name}`;
+        if (keys.has(k) || seenAdd.has(k)) errors.push(`${where} : ${o.p.name} existe déjà dans cette nation`);
+        seenAdd.add(k);
+      } else if (o.op === "club") {
+        if (!PACK_LG.includes(o.lg)) errors.push(`${where} : championnat inconnu « ${o.lg} »`);
+        else if (!findClub(ctx2, o.lg, o.code)) errors.push(`${where} : club inconnu « ${o.code} »`);
+        if (!o.set || typeof o.set !== "object" || !Object.keys(o.set).length) {
+          errors.push(`${where} : rien à modifier`);
+          return;
+        }
+        Object.keys(o.set).forEach((k) => {
+          if (!CLUB_FIELDS.includes(k)) errors.push(`${where} : champ inconnu « ${k} »`);
+        });
+        if (o.set.club !== void 0 && !isStr(o.set.club, 40)) errors.push(`${where} : nom de club`);
+        if (o.set.ville !== void 0 && !isStr(o.set.ville, 40)) errors.push(`${where} : ville`);
+        if (o.set.stade !== void 0 && !isStr(o.set.stade, 50)) errors.push(`${where} : stade`);
+        if (o.set.color !== void 0 && !isColor(o.set.color)) errors.push(`${where} : couleur au format #rrggbb`);
+        if (o.set.budget !== void 0 && !isInt(o.set.budget, 1, 80)) errors.push(`${where} : budget de 1 à 80 M€`);
+        if (o.set.prestige !== void 0 && !isInt(o.set.prestige, 1, 5)) errors.push(`${where} : prestige de 1 à 5`);
+        if (o.set.lvl !== void 0 && !isInt(o.set.lvl, 55, 90)) errors.push(`${where} : niveau de 55 à 90`);
+        if (o.set.bilan !== void 0 && (typeof o.set.bilan !== "string" || o.set.bilan.length > 600)) errors.push(`${where} : bilan trop long`);
+      } else if (o.op === "addClub") {
+        const c = o.club;
+        if (o.lg !== "NAT") errors.push(`${where} : un club ne peut s'ajouter qu'au vivier de Nationale`);
+        if (!c || typeof c !== "object") {
+          errors.push(`${where} : fiche de club manquante`);
+          return;
+        }
+        if (!isStr(c.club, 40) || !isStr(c.ville, 40) || !isStr(c.stade, 50)) errors.push(`${where} : nom, ville et stade obligatoires`);
+        if (!/^[A-Z0-9]{2,6}$/.test(c.code || "")) errors.push(`${where} : code de 2 à 6 lettres majuscules`);
+        else if (clubCodes.has(c.code) || seenAdd.has("c:" + c.code)) errors.push(`${where} : code « ${c.code} » déjà pris`);
+        if (!isColor(c.color)) errors.push(`${where} : couleur au format #rrggbb`);
+        seenAdd.add("c:" + (c.code || ""));
+      } else errors.push(`${where} : opération inconnue « ${o.op} »`);
+    });
+    return { ok: !errors.length, errors, n: pack.ops.length };
+  }
+  function findClub(ctx2, lg, code) {
+    if (lg === "T14") return (ctx2.CLUBS || []).find((c) => c.code === code) || null;
+    return ((ctx2.WORLD || {})[lg] || []).find((c) => c.code === code) || null;
+  }
+  function findPlayer(ctx2, key) {
+    for (const t of ctx2.DATA || []) {
+      const p = t.players.find((p2) => (p2._k || t.code + "|" + p2.name) === key);
+      if (p) return { t, p };
+    }
+    return null;
+  }
+  function applyPack(pack, ctx2) {
+    const out = { applied: 0, skipped: [] }, v = validatePack(pack, ctx2);
+    if (!pack || !Array.isArray(pack.ops)) return out;
+    const bad = /* @__PURE__ */ new Set();
+    v.errors.forEach((e) => {
+      const m = /^modification (\d+)/.exec(e);
+      if (m) bad.add(+m[1] - 1);
+    });
+    pack.ops.forEach((o, i) => {
+      if (bad.has(i)) {
+        out.skipped.push(i);
+        return;
+      }
+      if (o.op === "player") {
+        const f = findPlayer(ctx2, o.key);
+        if (!f) {
+          out.skipped.push(i);
+          return;
+        }
+        const k0 = f.p._k || f.t.code + "|" + f.p.name;
+        Object.keys(o.set).forEach((k) => {
+          f.p[k] = o.set[k];
+        });
+        if (f.t.code + "|" + f.p.name !== k0) f.p._k = k0;
+        else delete f.p._k;
+        if (ctx2.onPlayer) ctx2.onPlayer(f.p, f.t, false);
+      } else if (o.op === "addPlayer") {
+        const t = ctx2.DATA.find((t2) => t2.code === o.team);
+        if (!t) {
+          out.skipped.push(i);
+          return;
+        }
+        const p = Object.assign({ sub: true, hl: "", just: "Ajouté par un pack de données.", caps: 0 }, o.p, { pack: true });
+        t.players.push(p);
+        if (ctx2.onPlayer) ctx2.onPlayer(p, t, true);
+      } else if (o.op === "club") {
+        const c = findClub(ctx2, o.lg, o.code);
+        if (!c) {
+          out.skipped.push(i);
+          return;
+        }
+        Object.keys(o.set).forEach((k) => {
+          c[k] = o.set[k];
+        });
+      } else if (o.op === "addClub") {
+        const list = (ctx2.WORLD || {}).NAT;
+        if (!list) {
+          out.skipped.push(i);
+          return;
+        }
+        const c = o.club;
+        list.push([c.club, c.code, c.ville, c.color, c.stade]);
+      } else {
+        out.skipped.push(i);
+        return;
+      }
+      out.applied++;
+    });
+    return out;
+  }
+  var b64e = (s) => {
+    const bytes = new TextEncoder().encode(s);
+    let bin = "";
+    bytes.forEach((b) => {
+      bin += String.fromCharCode(b);
+    });
+    return btoa(bin);
+  };
+  var b64d = (s) => {
+    const bin = atob(s);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  };
+  var encodePack = (pack) => "NRP1." + b64e(JSON.stringify(pack));
+  function decodePack(text) {
+    try {
+      const s = String(text || "").trim();
+      const o = JSON.parse(s.startsWith("NRP1.") ? b64d(s.slice(5)) : s);
+      if (!o || typeof o !== "object" || !Array.isArray(o.ops)) return null;
+      return { v: o.v, name: String(o.name || "Pack").slice(0, 40), author: String(o.author || "").slice(0, 30), date: String(o.date || "").slice(0, 10), ops: o.ops, id: typeof o.id === "string" ? o.id.slice(0, 24) : void 0 };
+    } catch (e) {
+      return null;
+    }
+  }
+
   // .build/entry.js
   var SUPA_CFG = { "url": "https://gkihjaudfbensyquaqty.supabase.co", "key": "sb_publishable_v1Zg_p7i1NyVKjoAhQ8wLg_1QtAOdj-" };
+  var PKK = "notesRugby2026.packs.v1";
+  var WORLD_LISTS = { PD2: PROD2, URC, PREM, SRP: SUPER, NAT: NATIONALE };
+  var PK = { applied: [], mine: null };
+  try {
+    const s = JSON.parse(localStorage.getItem(PKK) || "null");
+    if (s && Array.isArray(s.applied)) PK = { applied: s.applied.filter((p) => p && Array.isArray(p.ops)), mine: s.mine && Array.isArray(s.mine.ops) ? s.mine : null };
+  } catch (e) {
+  }
+  var pkSave = () => {
+    try {
+      localStorage.setItem(PKK, JSON.stringify(PK));
+    } catch (e) {
+    }
+  };
+  function pkOnPlayer(p, t) {
+    const key = p._k || t.code + "|" + p.name;
+    if (Number.isInteger(p.age)) CLUBS.forEach((c) => c.players.forEach((e) => {
+      if (e.ref === key) e.age = p.age;
+    }));
+  }
+  var packCtx = () => ({ DATA, CLUBS, WORLD: WORLD_LISTS, onPlayer: pkOnPlayer });
+  var pkActive = () => PK.applied.reduce((s, p) => s + packCount(p), 0) + packCount(PK.mine);
+  var PK_LOAD = { applied: 0, skipped: 0 };
+  PK.applied.concat(PK.mine ? [PK.mine] : []).forEach((p) => {
+    try {
+      const r = applyPack(p, packCtx());
+      PK_LOAD.applied += r.applied;
+      PK_LOAD.skipped += r.skipped.length;
+    } catch (e) {
+    }
+  });
   var GROUP = { front: [1, 2, 3], lock: [4, 5], back: [6, 7, 8], half: [9, 10], centre: [12, 13], wing: [11, 14, 15] };
   var STATKEYS = [["pui", "PUI"], ["vit", "VIT"], ["tec", "TEC"], ["def", "DEF"], ["pie", "PIE"], ["men", "MEN"]];
   configureEngine({ SPEC, SPECCRO });
@@ -10996,7 +11611,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     }
     if (typeof saveClub === "function") saveClub();
   };
-  players.forEach((p) => p.key = p.code + "|" + p.name);
+  players.forEach((p) => p.key = p._k || p.code + "|" + p.name);
   var byKey = new Map(players.map((p) => [p.key, p]));
   var teamPlayers = (code) => players.filter((p) => p.code === code);
   var groupFor = (kind, n) => kind === "xv" ? NEAR[n] : kind === "res" ? RES[n - 24] : BENCH[n - 16];
@@ -11777,7 +12392,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     { id: "drop", e: "🎯", n: "Drop de la gagne", d: "Arracher la victoire ou le nul d'un drop dans la dernière minute." },
     { id: "star", e: "🌟", n: "Star du tournoi", d: "Un de vos joueurs est élu joueur du tournoi." },
     { id: "duel", e: "⚔️", n: "Duelliste", d: "Gagner un duel contre une composition partagée." },
-    { id: "draft", e: "📋", n: "Roi de la draft", d: "Remporter le tournoi de la draft entre amis avec l'équipe qui porte votre nom." }
+    { id: "draft", e: "📋", n: "Roi de la draft", d: "Remporter le tournoi de la draft entre amis avec l'équipe qui porte votre nom." },
+    { id: "ligue", e: "🏟️", n: "Champion entre amis", d: "Remporter une saison de ligue en ligne entre amis." }
   ].concat(CHAL.map((c) => ({ id: "defi-" + c.id, e: "🗓️", n: "Défi : " + c.name, d: c.text + " Tenu toute une saison, objectif du comité atteint." })));
   var hasBadge = (id) => !!SAVE.fantasy.badges[id];
   function award(id, log) {
@@ -11955,21 +12571,21 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const el = $("fanReport");
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  var b64e = (s) => btoa(unescape(encodeURIComponent(s)));
-  var b64d = (s) => decodeURIComponent(escape(atob(s)));
+  var b64e2 = (s) => btoa(unescape(encodeURIComponent(s)));
+  var b64d2 = (s) => decodeURIComponent(escape(atob(s)));
   function encodeSquad(name, squad, tac) {
     const xv2 = [], b = [], r = [];
     for (let n = 1; n <= 15; n++) xv2.push(squad.xv[n] || "");
     for (let n = 16; n <= 23; n++) b.push(squad.bench[n] || "");
     for (let n = 24; n <= 30; n++) r.push(squad.res && squad.res[n] || "");
     tac = tac || DEFTAC;
-    return "NR1." + b64e(JSON.stringify({ n: name, x: xv2, b, r, t: [tac.att, tac.def, tac.pack, tac.captain || "", tac.kick || "mixed"] }));
+    return "NR1." + b64e2(JSON.stringify({ n: name, x: xv2, b, r, t: [tac.att, tac.def, tac.pack, tac.captain || "", tac.kick || "mixed"] }));
   }
   function decodeSquad(code) {
     try {
       code = (code || "").trim();
       if (!code.startsWith("NR1.")) return null;
-      const o = JSON.parse(b64d(code.slice(4)));
+      const o = JSON.parse(b64d2(code.slice(4)));
       const squad = { xv: {}, bench: {}, res: {} };
       (o.x || []).forEach((k, i) => {
         if (k && byKey.has(k) && i < 15) squad.xv[i + 1] = k;
@@ -12391,11 +13007,12 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       <div class="bench reserve"><h4>Réserve (24-30) · ne joue pas, remplace les blessés sans transfert</h4><div class="list">${rs.join("")}</div></div>
       ${nat2 ? "" : chalCard(se)}
       ${nat2 ? `<p class="mine-note">Mode sélectionneur : vous dirigez ${esc(name)} (${natTeam().rank}e nation mondiale) avec son seul vivier de ${teamPlayers(natCode()).length} joueurs, sans budget. Effectif de ${FAN.size} : quinze titulaires, huit remplaçants et sept réservistes, repris de la feuille de match de la nation et modifiables à volonté. « Équipe en forme » recompose l'effectif poste par poste d'après la note effective de chacun : la note individuelle, corrigée par la forme des trois derniers matchs (flèche) et la condition physique (%), les blessés étant écartés. La nation prend sa propre place dans sa conférence (six contre six, pas de journée de repos). Le comité attend ${objTxt()}, selon le rang mondial de la nation. Le groupe reste ouvert toute la saison : appeler un joueur du vivier, en écarter un autre ou reprendre la feuille de match ne sont pas des transferts et ne sont pas limités ; seule la condition physique compte (un blessé ne peut pas figurer sur la feuille de match, la fatigue pèse sur le rendement). Pas de défi de la semaine ni de trophées de budget, de transferts ou de melting-pot dans ce mode ; tous les autres trophées se gagnent.</p>` : `<p class="mine-note">Effectif de ${FAN.size} joueurs : quinze titulaires, huit remplaçants et sept réservistes. Budget ${fmtM(FAN.budget)}, au plus ${FAN.maxNat} joueurs d'une même nation. Une fois la saison lancée, l'effectif ne se change plus en bloc : les permutations entre XV, banc et réserve sont libres, mais chaque joueur venu de l'extérieur compte comme un transfert (${FAN.transfers} entre deux journées, cumulables jusqu'à ${FAN.maxTransfers}). Prix selon la note : ${fmtM(price({ ovr: 92 }))} pour 92, ${fmtM(price({ ovr: 88 }))} pour 88, ${fmtM(price({ ovr: 84 }))} pour 84, ${fmtM(price({ ovr: 80 }))} pour 80. Un joueur hors de son poste joue avec un malus. Pendant la saison, la condition physique (%) baisse à chaque match joué et remonte au repos ; sous 80 %, le joueur perd en efficacité. La flèche indique la forme des trois derniers matchs.</p>`}</article>`;
-    const tabs = [["season", "Ma saison"], ["duel", "Duel"], ["online", `En ligne${netTabBadge()}`], ["draft", "Draft entre amis"], ["badges", `Trophées (${BADGES.filter((b2) => hasBadge(b2.id)).length})`]];
+    const tabs = [["season", "Ma saison"], ["duel", "Duel"], ["online", `En ligne${netTabBadge()}`], ["league", `Ligue${lgTabBadge()}`], ["draft", "Draft entre amis"], ["badges", `Trophées (${BADGES.filter((b2) => hasBadge(b2.id)).length})`]];
     const tab = LIVE ? LIVE.kind === "duel" ? "duel" : LIVE.kind === "net" ? "online" : "season" : state.fanTab;
     const bar = `<div class="tabs fantabs">${tabs.map(([k, l]) => `<button type="button" aria-selected="${tab === k}" data-act="fan-tab:${k}">${l}</button>`).join("")}</div>`;
     if (tab === "duel") return bar + duelView();
     if (tab === "online") return bar + onlineView();
+    if (tab === "league") return bar + friendsLeagueView();
     if (tab === "draft") return bar + draftView();
     if (tab === "badges") return bar + badgesView();
     return switchNote + bar + squad + nextCard(se) + (se ? seasonView(se) : "") + rules(!se) + histView();
@@ -12690,6 +13307,14 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }
     if (a.startsWith("net-") || a.startsWith("odraft-")) {
       netAct(a, btn);
+      return;
+    }
+    if (a.startsWith("lg-")) {
+      lgAct(a, btn);
+      return;
+    }
+    if (a.startsWith("ed-")) {
+      edAct(a, btn);
       return;
     }
     if (a === "mine-world") fillWorld();
@@ -14309,32 +14934,37 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       },
       can: async () => true
     };
-    const T = "drafts";
     const mapErr = (e) => Object.assign(new Error(e && e.message || "db"), { code: e && (e.code === "42501" || e.code === "PGRST301") ? "permission_denied" : "unavailable" });
     const snap = (id, row) => ({ id, exists: !!row, data: () => row ? Object.assign({}, row.data) : void 0, metadata: { fromCache: false } });
-    const table2 = () => sb.from(T);
     const rid = () => Math.random().toString(36).slice(2, 8);
-    function docRef(path) {
+    function locate(path) {
       const parts = String(path).split("/");
-      if (parts.length !== 2 || parts[0] !== T) throw new Error("path");
-      const id = parts[1];
+      if (parts.length === 2 && ["drafts", "leagues", "packs"].includes(parts[0])) return { T: parts[0], id: parts[1], key: parts[1], league: null };
+      if (parts.length === 4 && parts[0] === "leagues" && parts[2] === "rounds") return { T: "league_rounds", id: `${parts[1]}/rounds/${parts[3]}`, key: parts[3], league: parts[1] };
+      throw new Error("path");
+    }
+    const patchOf = (loc, p) => loc.T === "drafts" ? sb.rpc("rm26_patch", { p_id: loc.id, p_patch: p }) : sb.rpc("rm26_patch2", { p_table: loc.T, p_id: loc.id, p_patch: p });
+    function docRef(path) {
+      const loc = locate(path), table2 = () => sb.from(loc.T), id = loc.id;
       return {
         async get() {
           const { data, error } = await table2().select("id,data").eq("id", id).maybeSingle();
           if (error) throw mapErr(error);
-          return snap(id, data);
+          return snap(loc.key, data);
         },
         async set(obj) {
-          const { error } = await table2().insert({ id, host: obj.host || uid, ts: +obj.ts || Date.now(), data: obj });
+          const row = { id, host: obj.host || uid, ts: +obj.ts || Date.now(), data: obj };
+          if (loc.league) row.league = loc.league;
+          const { error } = await table2().insert(row);
           if (error && error.code === "23505") {
-            const r = await sb.rpc("rm26_patch", { p_id: id, p_patch: obj });
+            const r = await patchOf(loc, obj);
             if (r.error) throw mapErr(r.error);
             return;
           }
           if (error) throw mapErr(error);
         },
         async update(patch) {
-          const { error } = await sb.rpc("rm26_patch", { p_id: id, p_patch: patch });
+          const { error } = await patchOf(loc, patch);
           if (error) throw mapErr(error);
         },
         async delete() {
@@ -14350,13 +14980,13 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
               if (err) err(mapErr(error));
               return;
             }
-            fn(snap(id, data));
+            fn(snap(loc.key, data));
           };
-          const c = sb.channel("rm26-doc-" + rid()).on("postgres_changes", { event: "*", schema: "public", table: T }, (p) => {
+          const c = sb.channel("rm26-doc-" + rid()).on("postgres_changes", { event: "*", schema: "public", table: loc.T }, (p) => {
             const x = p.new && p.new.id || p.old && p.old.id;
             if (x !== id || !alive) return;
-            if (p.eventType === "DELETE") fn(snap(id, null));
-            else if (p.new && p.new.data) fn(snap(id, p.new));
+            if (p.eventType === "DELETE") fn(snap(loc.key, null));
+            else if (p.new && p.new.data) fn(snap(loc.key, p.new));
             else load();
           }).subscribe((st2) => {
             if (st2 === "SUBSCRIBED") load();
@@ -14370,7 +15000,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       };
     }
     function collRef(path) {
-      if (path !== T) throw new Error("path");
+      if (!["drafts", "leagues", "packs"].includes(path)) throw new Error("path");
+      const T = path, table2 = () => sb.from(T);
       const q = { n: 20, ord: "ts", asc: false };
       const self = {
         orderBy(f, dir) {
@@ -14415,6 +15046,198 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }
     return { user, room, db: { doc: docRef, collection: collRef } };
   }
+  function localBoot() {
+    const K = "notesRugby2026.localdb", CHN = "rm26-local";
+    let uid = null;
+    try {
+      uid = sessionStorage.getItem("rm26.localUid");
+    } catch (e) {
+    }
+    if (!uid) {
+      uid = "local-" + Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+      try {
+        sessionStorage.setItem("rm26.localUid", uid);
+      } catch (e) {
+      }
+    }
+    const store2 = () => {
+      try {
+        return JSON.parse(localStorage.getItem(K) || "{}");
+      } catch (e) {
+        return {};
+      }
+    };
+    const put = (all) => {
+      try {
+        localStorage.setItem(K, JSON.stringify(all));
+      } catch (e) {
+      }
+    };
+    const bc = new BroadcastChannel(CHN), myPeer = "p" + Math.random().toString(36).slice(2, 10);
+    const names = {};
+    let pseudo = "";
+    try {
+      pseudo = localStorage.getItem(SUPAK + ".local." + uid) || "";
+    } catch (e) {
+    }
+    const pres = {}, myState = {}, peerFns = [], topicFns = {};
+    const peers = () => Object.keys(pres).concat([myPeer]).map((k) => {
+      const m = k === myPeer ? { by: uid, p: myState } : pres[k];
+      if (m.p && m.p.name) names[m.by] = m.p.name;
+      return { peer: k, by: m.by, isMe: m.by === uid, sameTab: k === myPeer, kind: "viewer", guest: false, presence: Object.assign({}, m.p) };
+    });
+    const firePeers = () => {
+      const ps = peers();
+      peerFns.forEach((f) => {
+        try {
+          f({ peers: ps });
+        } catch (e) {
+        }
+      });
+    };
+    const docFns = {}, listFns = {};
+    bc.onmessage = (e) => {
+      const m = e.data;
+      if (!m || typeof m !== "object") return;
+      if (m.k === "pres") {
+        if (m.bye) delete pres[m.peer];
+        else pres[m.peer] = { by: m.by, p: m.p };
+        firePeers();
+        if (!m.bye && m.hello) bc.postMessage({ k: "pres", peer: myPeer, by: uid, p: myState });
+      } else if (m.k === "msg") {
+        (topicFns[m.topic] || []).forEach((f) => {
+          try {
+            f({ peer: m.peer, by: m.by, data: m.data, sameTab: false });
+          } catch (e2) {
+          }
+        });
+      } else if (m.k === "doc") {
+        (docFns[m.path] || []).forEach((f) => f());
+        Object.keys(listFns).forEach((c) => {
+          if (m.path.startsWith(c + "/") && m.path.split("/").length === 2) listFns[c].forEach((f) => f());
+        });
+      }
+    };
+    window.addEventListener("beforeunload", () => bc.postMessage({ k: "pres", peer: myPeer, bye: true }));
+    const room = {
+      onPeers(fn) {
+        peerFns.push(fn);
+        setTimeout(firePeers, 0);
+      },
+      on(topic, fn) {
+        (topicFns[topic] || (topicFns[topic] = [])).push(fn);
+      },
+      async presence(patch) {
+        Object.assign(myState, patch || {});
+        if (pseudo) myState.name = pseudo;
+        bc.postMessage({ k: "pres", peer: myPeer, by: uid, p: myState, hello: true });
+        firePeers();
+      },
+      async emit(topic, data) {
+        bc.postMessage({ k: "msg", topic, peer: myPeer, by: uid, data });
+      },
+      connected: () => true
+    };
+    const user = {
+      me: async () => ({ id: uid, name: pseudo, color: supaColor(uid) }),
+      id: async () => uid,
+      profiles: async (ids) => {
+        const o = {};
+        (ids || []).forEach((id) => {
+          o[id] = { name: names[id] || "", color: supaColor(id), avatarUrl: "" };
+        });
+        return o;
+      },
+      learn(id, name) {
+        if (typeof id === "string" && typeof name === "string" && name.trim() && !names[id]) names[id] = name.trim().slice(0, 30);
+      },
+      setName(n) {
+        pseudo = String(n || "").trim().slice(0, 30);
+        try {
+          localStorage.setItem(SUPAK + ".local." + uid, pseudo);
+        } catch (e) {
+        }
+        names[uid] = pseudo;
+        return room.presence({});
+      },
+      can: async () => true
+    };
+    const snap = (id, row) => ({ id, exists: !!row, data: () => row ? Object.assign({}, row.data) : void 0, metadata: { fromCache: false } });
+    const notify = (path) => {
+      bc.postMessage({ k: "doc", path });
+      (docFns[path] || []).forEach((f) => f());
+      const c = path.split("/")[0];
+      if (path.split("/").length === 2) (listFns[c] || []).forEach((f) => f());
+    };
+    function docRef(path) {
+      const parts = String(path).split("/");
+      if (parts.length % 2) throw new Error("path");
+      const key = parts[parts.length - 1];
+      return {
+        async get() {
+          return snap(key, store2()[path]);
+        },
+        async set(obj) {
+          const all = store2();
+          all[path] = { host: all[path] ? all[path].host : obj.host || uid, ts: +obj.ts || Date.now(), data: obj };
+          put(all);
+          notify(path);
+        },
+        async update(patch) {
+          const all = store2();
+          if (!all[path]) throw Object.assign(new Error("absent"), { code: "unavailable" });
+          Object.assign(all[path].data, patch);
+          put(all);
+          notify(path);
+        },
+        async delete() {
+          const all = store2();
+          delete all[path];
+          Object.keys(all).forEach((p) => {
+            if (p.startsWith(path + "/")) delete all[p];
+          });
+          put(all);
+          notify(path);
+        },
+        onSnapshot(fn) {
+          const f = () => fn(snap(key, store2()[path]));
+          (docFns[path] || (docFns[path] = [])).push(f);
+          setTimeout(f, 0);
+          return () => {
+            docFns[path] = (docFns[path] || []).filter((x) => x !== f);
+          };
+        }
+      };
+    }
+    function collRef(path) {
+      const q = { n: 20, asc: false };
+      const self = {
+        orderBy(f, dir) {
+          q.asc = dir !== "desc";
+          return self;
+        },
+        limit(n) {
+          q.n = Math.max(1, Math.min(100, +n || 20));
+          return self;
+        },
+        async get() {
+          const all = store2();
+          const rows = Object.keys(all).filter((p) => p.startsWith(path + "/") && p.split("/").length === 2).map((p) => ({ id: p.split("/")[1], row: all[p] })).sort((a, b) => q.asc ? a.row.ts - b.row.ts : b.row.ts - a.row.ts).slice(0, q.n);
+          return { docs: rows.map((r) => snap(r.id, r.row)), metadata: { fromCache: false } };
+        },
+        onSnapshot(fn) {
+          const f = () => self.get().then(fn);
+          (listFns[path] || (listFns[path] = [])).push(f);
+          setTimeout(f, 0);
+          return () => {
+            listFns[path] = (listFns[path] || []).filter((x) => x !== f);
+          };
+        }
+      };
+      return self;
+    }
+    return Promise.resolve({ user, room, db: { doc: docRef, collection: collRef } });
+  }
   var NET = {
     st: "boot",
     user: null,
@@ -14456,13 +15279,18 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   var supaReady = () => typeof supaBoot === "function" && typeof SUPA_CFG !== "undefined" && SUPA_CFG && SUPA_CFG.url && SUPA_CFG.key;
   async function netBoot() {
     const onClaude = window.claude && typeof window.claude.use === "function";
-    if (!onClaude && !supaReady()) {
+    const useLocal = location.hostname === "localhost" && new URLSearchParams(location.search).has("local") && typeof localBoot === "function";
+    if (!onClaude && !supaReady() && !useLocal) {
       NET.st = "none";
       return;
     }
     try {
       let user, room, db;
-      if (onClaude) [user, room, db] = await Promise.all([window.claude.use("user"), window.claude.use("room"), window.claude.use("db")]);
+      if (useLocal) {
+        NET.supa = true;
+        NET.local = true;
+        ({ user, room, db } = await localBoot());
+      } else if (onClaude) [user, room, db] = await Promise.all([window.claude.use("user"), window.claude.use("room"), window.claude.use("db")]);
       else {
         NET.supa = true;
         try {
@@ -14524,6 +15352,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
         } catch (e) {
         }
         if (saved) netWatchDraft(saved);
+        lgBoot();
+        pkBoot();
       }
       netRender();
     } catch (e) {
@@ -15293,6 +16123,944 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   }, set CS(v) {
     CS = v;
   }, CP, cPlayWeek, cFinishWeek, cEndSeason, cRollover, closeWindow, newCareer, saveClub, hydrate, clubAct, ctx } };
+  var LG = { id: null, doc: null, unsub: null, list: [], rounds: {}, pending: {}, loading: false, busy: false, info: null, showDay: null, open: {}, tick: null, joinNat: "", mode: "fantasy" };
+  var LGK = "notesRugby2026.league";
+  var LG_COLORS = ["#e3b94d", "#5fa8d3", "#5fd38a", "#e46a6a", "#b58cf2", "#f2a65a", "#62c9c1", "#d98ac2", "#c9d65f", "#8fa3ff", "#ff9ec4", "#7bd0ff"];
+  var lgRef = (id) => NET.db.doc("leagues/" + (id || LG.id));
+  var lgRoundRef = (season2, day) => NET.db.doc(`leagues/${LG.id}/rounds/${season2}-${day}`);
+  var lgOk = () => netOk() && !!NET.db;
+  function lgTabBadge() {
+    const d = LG.doc;
+    if (!d || d.status !== "run" || !NET.id) return "";
+    const st2 = dayState(d);
+    return st2.missing.includes(NET.id) ? `<span class="nb">!</span>` : "";
+  }
+  function lgBoot() {
+    if (!NET.db) return;
+    NET.db.collection("leagues").orderBy("ts", "desc").limit(50).onSnapshot((s) => {
+      LG.list = s.docs.filter((x) => x.exists).map((x) => Object.assign({ id: x.id }, x.data()));
+      netRender();
+    }, () => {
+    });
+    let saved = null;
+    try {
+      saved = localStorage.getItem(LGK);
+    } catch (e) {
+    }
+    if (saved) lgWatch(saved);
+    if (!LG.tick) LG.tick = setInterval(() => {
+      if (state.view === "fantasy" && state.fanTab === "league" && LG.doc && LG.doc.status === "run") netRender();
+    }, 3e4);
+  }
+  function lgWatch(id) {
+    if (!NET.db || !/^[a-z0-9]{6,24}$/i.test(id)) return;
+    if (LG.unsub) {
+      LG.unsub();
+      LG.unsub = null;
+    }
+    LG.id = id;
+    LG.doc = null;
+    LG.loading = true;
+    LG.rounds = {};
+    LG.pending = {};
+    LG.showDay = null;
+    LG.open = {};
+    try {
+      localStorage.setItem(LGK, id);
+    } catch (e) {
+    }
+    const t = setTimeout(() => {
+      if (LG.loading && LG.id === id) {
+        LG.loading = false;
+        LG.info = "La ligue ne répond pas pour l'instant.";
+        netRender();
+      }
+    }, 1e4);
+    LG.unsub = lgRef(id).onSnapshot((s) => {
+      if (!s.metadata.fromCache) {
+        LG.loading = false;
+        clearTimeout(t);
+      }
+      if (!s.exists) {
+        if (!s.metadata.fromCache) {
+          lgQuit();
+          LG.info = "Cette ligue a été supprimée par son hôte.";
+          netRender();
+        }
+        return;
+      }
+      const d = s.data();
+      d.id = id;
+      LG.doc = d;
+      LG.busy = false;
+      netRender();
+    }, (e) => {
+      clearTimeout(t);
+      LG.loading = false;
+      NET.err = e.code;
+      lgQuit();
+      netRender();
+    });
+  }
+  function lgQuit() {
+    if (LG.unsub) {
+      LG.unsub();
+      LG.unsub = null;
+    }
+    LG.doc = null;
+    LG.id = null;
+    LG.busy = false;
+    LG.rounds = {};
+    LG.pending = {};
+    try {
+      localStorage.removeItem(LGK);
+    } catch (e) {
+    }
+  }
+  async function lgWrite(fn, failMsg) {
+    if (!lgOk() || !LG.id || LG.busy) return false;
+    LG.busy = true;
+    netRender();
+    try {
+      await fn(lgRef());
+      return true;
+    } catch (e) {
+      LG.busy = false;
+      LG.info = e && e.code === "permission_denied" ? "Écriture refusée : seuls les membres de la ligue peuvent la modifier." : failMsg || "L'écriture n'a pas abouti, réessayez.";
+      netRender();
+      return false;
+    }
+  }
+  var lgFeed = (d, txt) => (Array.isArray(d.feed) ? d.feed : []).concat([{ ts: Date.now(), txt: String(txt).slice(0, 160) }]).slice(-40);
+  var lgMe = () => NET.me && NET.me.name || netName(NET.id) || "";
+  var lgMember = () => ({ uid: NET.id, name: lgMe(), team: myName().slice(0, 30), ts: Date.now() });
+  function lgModel() {
+    const d = LG.doc;
+    if (!d) return null;
+    const members = membersOf(d), ids = teamIds(d), me = memberOf(d, NET.id);
+    const nameOf = (id) => {
+      const m = d[memberKey(id)];
+      if (m && m.uid) return String(m.team || "Équipe").slice(0, 30);
+      const t = DATA.find((x) => x.code === id);
+      return t ? t.team : String(id);
+    };
+    const colorOf = (id) => {
+      const i = members.findIndex((m) => m.uid === id);
+      if (i >= 0) return LG_COLORS[i % LG_COLORS.length];
+      const t = DATA.find((x) => x.code === id);
+      return t ? t.color : "#8d9aa8";
+    };
+    const manager = (id) => {
+      const m = d[memberKey(id)];
+      return m ? netName(id) || m.name || "" : "";
+    };
+    return { d, members, ids, me, isHost: d.host === NET.id, isMember: !!me, nameOf, colorOf, manager, st: dayState(d), table: regularTable(d), nr: regularRounds(d).length, total: nDays(d) };
+  }
+  function lgRound(season2, day) {
+    const k = `${season2}-${day}`;
+    if (LG.rounds[k]) return LG.rounds[k];
+    if (!LG.pending[k] && NET.db) {
+      LG.pending[k] = true;
+      lgRoundRef(season2, day).get().then((s) => {
+        if (s.exists) LG.rounds[k] = s.data();
+        delete LG.pending[k];
+        netRender();
+      }, () => {
+        delete LG.pending[k];
+      });
+    }
+    return null;
+  }
+  function lgCreate() {
+    if (!lgOk() || !NET.id) return;
+    const v = (id2) => {
+      const el = $(id2);
+      return el ? el.value : "";
+    };
+    const name = (v("lgName").trim() || `Ligue de ${lgMe() || myName()}`).slice(0, 40), mode = v("lgMode") === "nation" ? "nation" : "fantasy";
+    const size = LEAGUE_SIZES.includes(+v("lgSize")) ? +v("lgSize") : 8, delay = LEAGUE_DELAYS.includes(+v("lgDelay")) ? +v("lgDelay") : 48;
+    const double = v("lgDouble") === "1", ko = v("lgKo") === "1" && size >= 4;
+    const me = lgMember();
+    if (mode === "nation") {
+      const n = v("lgNat");
+      if (!DATA.some((t) => t.code === n)) {
+        LG.info = "Choisissez votre nation.";
+        netRender();
+        return;
+      }
+      me.nat = n;
+    }
+    const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const doc = { id, name, host: NET.id, hostName: lgMe(), ts: Date.now(), status: "open", mode, size, double, ko, delay, season: 1, day: 0, dayTs: 0, results: [], feed: [{ ts: Date.now(), txt: `${me.name || me.team} a créé la ligue.` }], palm: [], seed: leagueSeed(id, 1), ai: [] };
+    doc[memberKey(NET.id)] = me;
+    LG.busy = true;
+    netRender();
+    NET.db.doc("leagues/" + id).set(doc).then(() => {
+      LG.busy = false;
+      lgWatch(id);
+    }, (e) => {
+      LG.busy = false;
+      LG.info = e && e.code === "invalid_argument" && !NET.supa ? "Création refusée : il faut un accès contributeur à la page." : "La ligue n'a pas pu être créée.";
+      netRender();
+    });
+  }
+  function lgJoin() {
+    const M = lgModel();
+    if (!M || M.isMember || M.d.status !== "open") return;
+    const me = lgMember();
+    if (M.d.mode === "nation") {
+      const n = LG.joinNat || $("lgJoinNat") && $("lgJoinNat").value;
+      const taken = M.members.map((m) => m.nat);
+      if (!DATA.some((t) => t.code === n) || taken.includes(n)) {
+        LG.info = "Choisissez une nation libre.";
+        netRender();
+        return;
+      }
+      me.nat = n;
+    }
+    const patch = { feed: lgFeed(M.d, `${me.name || me.team} a rejoint la ligue${me.nat ? ` avec ${DATA.find((t) => t.code === me.nat).team}` : ""}.`) };
+    patch[memberKey(NET.id)] = me;
+    lgWrite((ref) => ref.update(patch), "Impossible de rejoindre la ligue.");
+  }
+  function lgStart() {
+    const M = lgModel();
+    if (!M || !M.isHost || M.d.status !== "open" || M.members.length < 2) return;
+    const d = M.d, humans = M.members.length, nAi = Math.max(0, (d.size || 8) - humans);
+    const ai = pickAi(DATA.map((t) => t.code), nAi, d.seed, d.mode === "nation" ? M.members.map((m) => m.nat) : []);
+    lgWrite((ref) => ref.update({ status: "run", ai, day: 0, dayTs: Date.now(), results: [], feed: lgFeed(d, `La saison est lancée : ${humans} manager${humans > 1 ? "s" : ""}, ${ai.length} nation${ai.length > 1 ? "s" : ""} IA, ${nDays(Object.assign({}, d, { ai }))} journées.`) }));
+  }
+  function lgMySquad(M) {
+    const L = fanLineup(), me = M.me;
+    const v = validSquad(L, M.d.mode, { nat: me && me.nat, price });
+    return { L, ok: v.ok, why: v.why, code: encodeSquad(myName(), fanSquad(), SAVE.fantasy.tactics) };
+  }
+  function lgSubmit() {
+    const M = lgModel();
+    if (!M || !M.isMember || M.d.status !== "run" || M.st.over) return;
+    const S = lgMySquad(M);
+    if (!S.ok) {
+      LG.info = `Composition refusée : ${S.why}.`;
+      netRender();
+      return;
+    }
+    const sub = { season: M.st.season, day: M.st.day, code: S.code, ts: Date.now() }, mem = Object.assign({}, M.me, { code: S.code, team: myName().slice(0, 30), name: lgMe() || M.me.name });
+    const patch = { feed: lgFeed(M.d, `${mem.name || mem.team} a validé sa composition pour ${M.st.label}.`) };
+    patch[subKey(NET.id)] = sub;
+    patch[memberKey(NET.id)] = mem;
+    lgWrite((ref) => ref.update(patch));
+  }
+  function lgSideOf(M, id) {
+    const d = M.d, m = d[memberKey(id)];
+    if (m && m.uid) {
+      const sub = subOf(d, id, d.season || 1, d.day || 0);
+      let g = decodeSquad(sub ? sub.code : m.code || "");
+      let L = g ? custom(g.squad) : null, tac = g ? g.tac : Object.assign({}, DEFTAC);
+      if (!L || !validSquad(L, d.mode, { nat: m.nat, price }).ok) {
+        const sq = d.mode === "nation" ? nationSquad(teamPlayers(m.nat)) : autoSquad(players, { price });
+        L = custom(sq);
+        tac = Object.assign({}, DEFTAC);
+        const all = Object.values(L.xv).concat(Object.values(L.bench)).filter(Boolean);
+        tac.captain = all.length ? all.slice().sort((a, b) => b.men - a.men || (a.key < b.key ? -1 : 1))[0].key : null;
+      }
+      return { code: id, name: M.nameOf(id), color: M.colorOf(id), L, tac, captain: tac.captain, mod: null };
+    }
+    const t = DATA.find((x) => x.code === id);
+    return { code: id, name: t ? t.team : id, color: t ? t.color : "#8d9aa8", L: defaultLineup(teamPlayers(id)), tac: DEFTAC, captain: null, mod: null };
+  }
+  async function lgSimulate(force) {
+    const M = lgModel();
+    if (!M || !M.isMember || M.d.status !== "run" || M.st.over || LG.busy) return;
+    if (!M.st.canSim && !(force && M.isHost)) return;
+    const d = M.d, day = M.st.day, season2 = M.st.season, fx = M.st.fixtures;
+    const ms = simRound(fx, (id) => lgSideOf(M, id), roundSeed(d, day), (id) => !!d[memberKey(id)]);
+    const codes = {};
+    M.members.forEach((m) => {
+      const s = subOf(d, m.uid, season2, day);
+      codes[m.uid] = s ? s.code : m.code || "";
+    });
+    const round = { season: season2, day, label: M.st.label, ts: Date.now(), by: NET.id, ms, codes };
+    const results = (Array.isArray(d.results) ? d.results : []).slice(0, day).concat([ms.map(scoreOnly)]);
+    const next = Object.assign({}, d, { results });
+    const over = seasonOver(next);
+    const mine = ms.filter((m) => m.h === NET.id || m.a === NET.id).map((m) => `${M.nameOf(m.h)} ${m.hs}-${m.as} ${M.nameOf(m.a)}`).join(" · ");
+    let txt = `${M.st.label} simulée par ${lgMe() || M.nameOf(NET.id)}${force && M.st.missing.length ? " (compositions automatiques pour les absents)" : ""}.`;
+    if (over) {
+      const c = championOf(next);
+      txt += ` Saison terminée : ${c ? M.nameOf(c) : "—"} champion !`;
+    }
+    const patch = { results, day: day + 1, dayTs: Date.now(), status: over ? "done" : "run", feed: lgFeed(d, txt) };
+    M.members.forEach((m) => {
+      patch[subKey(m.uid)] = null;
+    });
+    const ok = await lgWrite(async (ref) => {
+      await lgRoundRef(season2, day).set(round);
+      await ref.update(patch);
+    }, "La journée n'a pas pu être enregistrée.");
+    if (ok) {
+      LG.rounds[`${season2}-${day}`] = round;
+      LG.showDay = day;
+      if (mine) LG.info = `${M.st.label} jouée : ${mine}`;
+    }
+  }
+  function lgNewSeason() {
+    const M = lgModel();
+    if (!M || !M.isHost || M.d.status !== "done") return;
+    askConfirm("Lancer une nouvelle saison ? Le palmarès garde le champion ; les mêmes managers repartent de zéro avec un nouveau calendrier.", "Nouvelle saison").then((ok) => {
+      if (!ok) return;
+      const patch = rollLeague(M.d, M.nameOf);
+      patch.feed = lgFeed(M.d, `Saison ${patch.season} lancée.`);
+      patch.dayTs = Date.now();
+      lgWrite((ref) => ref.update(patch));
+    });
+  }
+  function lgLeaveOrDelete() {
+    const M = lgModel();
+    if (!M) return;
+    if (!M.isMember) {
+      lgQuit();
+      netRender();
+      return;
+    }
+    const q = M.isHost ? "Supprimer cette ligue pour tout le monde ? Classement, résultats et palmarès seront effacés. Irréversible." : "Quitter cette ligue ? Vos matchs restants seront joués avec votre dernière composition connue.";
+    askConfirm(q, M.isHost ? "Supprimer" : "Quitter").then((ok) => {
+      if (!ok || !LG.id) return;
+      if (M.isHost) {
+        const ref = lgRef();
+        lgQuit();
+        ref.delete().catch(() => {
+        });
+        netRender();
+        return;
+      }
+      const patch = { feed: lgFeed(M.d, `${lgMe() || M.nameOf(NET.id)} a quitté la ligue.`) };
+      patch[memberKey(NET.id)] = null;
+      patch[subKey(NET.id)] = null;
+      lgWrite((ref) => ref.update(patch)).then((ok2) => {
+        if (ok2) {
+          lgQuit();
+          netRender();
+        }
+      });
+    });
+  }
+  function lgBadge(M) {
+    if (M.d.status === "done" && championOf(M.d) === NET.id && !hasBadge("ligue")) {
+      award("ligue");
+      save();
+    }
+  }
+  var lgAgo = (ts) => {
+    const min = Math.round((Date.now() - ts) / 6e4);
+    return min < 2 ? "à l'instant" : min < 60 ? `il y a ${min} min` : min < 1440 ? `il y a ${Math.round(min / 60)} h` : `il y a ${Math.round(min / 1440)} j`;
+  };
+  var lgIn = (ts) => {
+    const min = Math.round((ts - Date.now()) / 6e4);
+    return min <= 0 ? "maintenant" : min < 60 ? `dans ${min} min` : min < 1440 ? `dans ${Math.round(min / 60)} h` : `dans ${Math.round(min / 1440)} j`;
+  };
+  var lgNat = (M, id) => `<span class="natc" style="--nc:${M.colorOf(id)}"><i></i></span> ${esc(M.nameOf(id))}${M.d[memberKey(id)] ? ` <small>${esc(M.manager(id))}</small>` : ""}`;
+  var lgFormat = (d) => `${d.mode === "nation" ? "sélectionneurs" : "équipes fantasy"} · ${d.size} équipes · ${d.double ? "aller-retour" : "aller simple"}${d.ko ? " · demi-finales et finale" : ""} · ${d.delay ? `délai ${d.delay >= 24 ? `${d.delay / 24} j` : `${d.delay} h`}` : "sans délai"}`;
+  function lgMatchHtml(M, m, day, i) {
+    const mi = m.h === NET.id ? 0 : m.a === NET.id ? 1 : -1, names = [M.nameOf(m.h), M.nameOf(m.a)], cols = [M.colorOf(m.h), M.colorOf(m.a)];
+    const openKey = `${day}:${i}`, open2 = !!LG.open[openKey];
+    const head = `<li class="${mi >= 0 ? "mine" : ""}"><span>${esc(names[0])}</span><b>${m.hs} – ${m.as}${m.pen ? ` <small>t.a.b.</small>` : ""}</b><span>${esc(names[1])}</span>${m.ev ? `<small><button class="lnk" type="button" data-act="lg-match:${day}:${i}">${open2 ? "Masquer le rapport" : "Voir le rapport"}</button></small>` : m.motm ? `<small>Homme du match : ${esc(m.motm.name)}</small>` : ""}</li>`;
+    if (!open2 || !m.ev) return head;
+    const evs = m.ev.map((e) => Object.assign({}, e, { sc: Array.isArray(e.sc) ? e.sc : null }));
+    fillScores(evs);
+    const sheet2 = mi >= 0 && m.sq && m.sq[mi] ? m.sq[mi] : null;
+    const rows = sheet2 ? [...sheet2].sort((a, b) => noteOf(b) - noteOf(a) || b.pts - a.pts).map((s) => {
+      const p = byKey.get(s.key);
+      const det = [s.tries && `${s.tries} essai${s.tries > 1 ? "s" : ""}`, s.assists && `${s.assists} passe${s.assists > 1 ? "s" : ""} déc.`, s.conv && `${s.conv} transf.`, s.pen && `${s.pen} pén.`, s.drop && `${s.drop} drop`, s.breaks && `${s.breaks} franch.`, `${s.metres} m`, `${s.tackles} plaq.`, s.turn && `${s.turn} gratt.`, s.yc && "carton jaune", s.motm && "homme du match"].filter(Boolean).join(" · ");
+      return `<tr${s.motm ? ' class="motm"' : ""}><td>${s.n}${s.start ? "" : ` <small>(${s.bn}, ${s.min}')</small>`}</td><td>${p ? `<button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button>` : esc(s.key)}</td><td class="num">${s.min > 0 ? fmtN(noteOf(s)) : "–"}</td><td class="det">${s.min > 0 ? det : "n'est pas entré en jeu"}</td></tr>`;
+    }).join("") : "";
+    const tops = (k) => `<ol class="top">${((m.top || [])[k] || []).map((x) => {
+      const p = byKey.get(x.key);
+      return p ? `<li><button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button> ${natTag(p)}<b>${fmtN(noteOf(x))}</b></li>` : "";
+    }).join("")}</ol>`;
+    const body = `<li class="lg-report"><div class="score"><span class="tm" style="--nc:${cols[0]}"><i></i>${esc(names[0])}</span><b>${m.hs} – ${m.as}</b><span class="tm" style="--nc:${cols[1]}"><i></i>${esc(names[1])}</span></div>
+      <p class="mine-note center">${m.ht} essai${m.ht > 1 ? "s" : ""} à ${m.at}${m.neutral ? " · terrain neutre" : ""}${m.motm ? ` · homme du match : ${esc(m.motm.name)} (note ${fmtN(noteOf(m.motm))})` : ""}</p>
+      ${vizHtml(evs, cols, names)}${statsHtml(m.stats, names, cols, false)}
+      <div class="two"><div><h4>Le direct</h4><ul class="tl">${tlHtml(evs, mi >= 0 ? mi : 0, 0, false)}</ul></div>
+      <div>${sheet2 ? `<h4>Notes de mes joueurs</h4><div class="table-wrap"><table class="fpts"><thead><tr><th>N°</th><th>Joueur</th><th>Note</th><th>Détail</th></tr></thead><tbody>${rows}</tbody></table></div>` : `<h4>Meilleurs joueurs · ${esc(names[0])}</h4>${tops(0)}<h4>${esc(names[1])}</h4>${tops(1)}`}</div></div></li>`;
+    return head + body;
+  }
+  function lgDayHtml(M, day) {
+    const d = M.d, season2 = d.season || 1, sc = (d.results || [])[day];
+    if (!sc) return "";
+    const rd = lgRound(season2, day), ms = rd && Array.isArray(rd.ms) ? rd.ms : sc;
+    const label = dayLabel(d, day);
+    return `<h4 class="oth">${esc(label)}${rd ? "" : ` <small>· <span class="dots"></span> chargement des rapports</small>`}</h4><ul class="others lg-res">${ms.map((m, i) => lgMatchHtml(M, m, day, i)).join("")}</ul>`;
+  }
+  function lgCalendarHtml(M) {
+    const d = M.d, res = d.results || [], rows = [];
+    for (let day = 0; day < M.total; day++) {
+      const played = res[day], fx = day >= M.nr && !played && day > (d.day || 0) ? null : fixturesFor(d, day);
+      if (!fx) {
+        rows.push(`<tr><td>${esc(dayLabel(d, day))}</td><td colspan="3"><em>${day >= M.nr ? "Affiche connue après les journées précédentes" : "—"}</em></td></tr>`);
+        continue;
+      }
+      const mine = fx.find((m) => m.h === NET.id || m.a === NET.id), r = played && mine ? played.find((x) => x.h === mine.h && x.a === mine.a) : null;
+      const isNext = !played && day === (d.day || 0);
+      let last = "";
+      if (r) {
+        const meH = r.h === NET.id, my = meH ? r.hs : r.as, op = meH ? r.as : r.hs;
+        last = `<td class="${my > op ? "v" : my < op ? "d" : "n"}">${my > op ? "V" : my < op ? "D" : "N"} ${my} – ${op}</td>`;
+      } else last = `<td>${played ? "" : isNext ? "à jouer" : ""}</td>`;
+      rows.push(`<tr class="${isNext ? "next" : ""}"><td>${esc(dayLabel(d, day))}</td><td>${mine ? lgNat(M, mine.h === NET.id ? mine.a : mine.h) : `<em>${M.isMember ? "repos" : "—"}</em>`}</td><td>${mine ? mine.neutral ? "neutre" : mine.h === NET.id ? "dom." : "ext." : ""}</td>${last}</tr>`);
+    }
+    return `<div class="table-wrap"><table class="fpts cal"><thead><tr><th>Journée</th><th>${M.isMember ? "Adversaire" : "Affiche"}</th><th>Lieu</th><th>Résultat</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+  }
+  function lgTableHtml(M) {
+    const rows = M.table.map((r, i) => `<tr class="${r.id === NET.id ? "me" : ""}${M.d.ko && i === 3 ? " cut" : ""}"><td>${i + 1}</td><td>${lgNat(M, r.id)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.pf - r.pa > 0 ? "+" : ""}${r.pf - r.pa}</td><td>${r.bo + r.bd}</td><td><b>${r.pts}</b></td></tr>`).join("");
+    return `<div class="table-wrap"><table class="fpts rank"><thead><tr><th>#</th><th>Équipe</th><th>J</th><th>G</th><th>N</th><th>P</th><th>Diff</th><th>Bonus</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+  function lgLobbyHtml() {
+    const mine = LG.list.filter((d) => d && d[memberKey(NET.id)]), open2 = LG.list.filter((d) => d && d.status === "open" && !d[memberKey(NET.id)] && typeof d.ts === "number" && Date.now() - d.ts < 30 * 864e5);
+    const row = (d, isMine) => {
+      const n = membersOf(d).length, st2 = d.status === "open" ? `${n}/${d.size || 8} inscrit${n > 1 ? "s" : ""} · ouverte` : d.status === "run" ? `saison ${d.season || 1} · ${dayLabel(d, d.day || 0)} en cours` : `saison ${d.season || 1} terminée`;
+      return `<div class="room"><b>${esc(String(d.name || "Ligue").slice(0, 40))}</b><small>par ${esc(netName(d.host) || d.hostName || "un joueur")} · ${esc(st2)} · ${d.mode === "nation" ? "sélectionneurs" : "fantasy"}</small><button class="btn${isMine ? "" : " primary"}" type="button" data-act="lg-open:${esc(d.id)}">${isMine ? "Reprendre" : "Voir et rejoindre"}</button></div>`;
+    };
+    const natOpts = [...DATA].sort((a, b) => a.rank - b.rank).map((t) => `<option value="${t.code}">${esc(t.team)}</option>`).join("");
+    const inp = `style="background:var(--panel);color:var(--text);border:1px solid var(--line-solid);border-radius:8px;padding:7px 9px;font:500 14px var(--body)"`;
+    return `<h4 class="oth">Ligue entre amis</h4><p class="mine-note" style="padding-top:0">Une ligue qui dure : l'hôte crée la ligue et partage son code, deux à douze amis rejoignent, chacun dirige son équipe (fantasy à budget, ou une nation en mode sélectionneur) et valide sa composition pour chaque journée depuis son appareil. Quand tout le monde a validé, ou après le délai choisi, le premier connecté simule la journée : les humains se rencontrent, des nations IA complètent le calendrier. Classement, résultats, rapports et palmarès sont visibles par tous.</p>
+      <div class="lobby">${mine.map((d) => row(d, true)).join("")}${open2.map((d) => row(d, false)).join("")}${mine.length + open2.length ? "" : `<div class="room"><small>Aucune ligue pour l'instant : créez la vôtre ou saisissez un code d'invitation.</small></div>`}
+        <div class="room"><input id="lgCode" placeholder="Code d'invitation reçu" maxlength="24" ${inp}><button class="btn" type="button" data-act="lg-code">Rejoindre par code</button></div>
+        <div class="room lg-create"><input id="lgName" placeholder="Nom de la ligue" maxlength="40" value="${esc(`Ligue de ${lgMe() || myName()}`)}" ${inp}>
+          <select id="lgMode" ${inp} data-lg="mode"><option value="fantasy"${LG.mode !== "nation" ? " selected" : ""}>Équipes fantasy (165 M€)</option><option value="nation"${LG.mode === "nation" ? " selected" : ""}>Sélectionneurs nationaux</option></select>
+          ${LG.mode === "nation" ? `<select id="lgNat" ${inp}>${natOpts}</select>` : ""}
+          <select id="lgSize" ${inp}>${LEAGUE_SIZES.map((n) => `<option value="${n}"${n === 8 ? " selected" : ""}>${n} équipes</option>`).join("")}</select>
+          <select id="lgDouble" ${inp}><option value="0">Aller simple</option><option value="1">Aller-retour</option></select>
+          <select id="lgKo" ${inp}><option value="1">Demi-finales et finale</option><option value="0">Sans phase finale</option></select>
+          <select id="lgDelay" ${inp}>${LEAGUE_DELAYS.map((h) => `<option value="${h}"${h === 48 ? " selected" : ""}>${h === 0 ? "Attendre tout le monde" : h < 24 ? `Délai ${h} h` : `Délai ${h / 24} jour${h > 24 ? "s" : ""}`}</option>`).join("")}</select>
+          <button class="btn primary" type="button" data-act="lg-create"${LG.busy ? " disabled" : ""}>Créer la ligue</button></div></div>`;
+  }
+  function friendsLeagueView() {
+    const head = `<article class="sheet fan"><div class="head"><h3><i></i>Ligue entre amis</h3>${LG.doc ? `<div class="k"><span><b>${membersOf(LG.doc).length}</b>manager${membersOf(LG.doc).length > 1 ? "s" : ""}</span><span><b>${LG.doc.season || 1}</b>saison</span></div>` : ""}</div>`;
+    let out = "";
+    if (LG.info) out += `<div class="net-note off"><span>${esc(LG.info)}</span><button class="btn" type="button" data-act="lg-ok">OK</button></div>`;
+    if (NET.st === "boot") return head + `<p class="mine-note advice wait" style="padding:14px 18px"><span class="dots"></span> Connexion au jeu en ligne…</p></article>`;
+    if (!lgOk()) {
+      const why = NET.supaErr ? "Le serveur de jeu ne répond pas pour l'instant. Rechargez la page pour réessayer." : NET.st !== "on" ? "La ligue entre amis demande le jeu en ligne : ouvrez cette page depuis claude.ai, connecté et invité au moins comme contributeur, ou depuis le site publié (GitHub Pages)." : "La base de données de la page n'est pas disponible dans cette vue.";
+      return head + `<p class="mine-note" style="padding-top:14px">${why}</p></article>`;
+    }
+    if (!LG.doc) {
+      if (LG.id && LG.loading) return head + out + `<p class="mine-note advice wait" style="padding:14px 18px"><span class="dots"></span> Chargement de la ligue…</p></article>`;
+      return head + out + lgLobbyHtml() + `</article>`;
+    }
+    const M = lgModel(), d = M.d;
+    lgBadge(M);
+    const title = `<h4 class="oth">${esc(d.name)} <small>· code <b class="lg-code">${esc(d.id)}</b> · ${esc(lgFormat(d))}</small></h4>`;
+    const members = `<div class="net-grid">${M.members.map((m, i) => {
+      const nat2 = m.nat && DATA.find((t) => t.code === m.nat);
+      return `<div class="peer${m.uid === NET.id ? " me" : ""}"><span class="av" style="--pc:${LG_COLORS[i % LG_COLORS.length]}">${esc((m.team || "?").trim().charAt(0).toUpperCase())}</span><span class="who"><b>${esc(m.team || "Équipe")}</b><small>${esc(M.manager(m.uid) || "")}${m.uid === d.host ? " · hôte" : ""}${nat2 ? ` · ${esc(nat2.team)}` : ""}</small></span></div>`;
+    }).join("")}</div>`;
+    const quitBtn = `<button class="btn" type="button" data-act="lg-leave">${M.isHost ? "Supprimer la ligue" : M.isMember ? "Quitter la ligue" : "Retour à la liste"}</button>`;
+    const copyBtn = `<button class="btn" type="button" data-act="lg-copy">Copier le code d'invitation</button>`;
+    if (d.status === "open") {
+      let join = "";
+      if (!M.isMember) {
+        const taken = M.members.map((m) => m.nat), free = [...DATA].sort((a, b) => a.rank - b.rank).filter((t) => !taken.includes(t.code));
+        const natSel = d.mode === "nation" ? `<select id="lgJoinNat" data-lg="joinNat" style="background:var(--panel);color:var(--text);border:1px solid var(--line-solid);border-radius:8px;padding:7px 9px;font:500 14px var(--body)">${free.map((t) => `<option value="${t.code}"${LG.joinNat === t.code ? " selected" : ""}>${esc(t.team)}</option>`).join("")}</select>` : "";
+        join = `<div class="net-note"><span>Rejoindre cette ligue avec <b>${esc(myName())}</b>${d.mode === "nation" ? " et la nation de votre choix" : ""} ? ${M.members.length}/${d.size || 8} places prises.</span><span class="btns">${natSel}<button class="btn primary" type="button" data-act="lg-join"${LG.busy || M.members.length >= (d.size || 8) ? " disabled" : ""}>Rejoindre</button></span></div>`;
+      } else join = `<div class="net-note"><span>${M.members.length}/${d.size || 8} manager${M.members.length > 1 ? "s" : ""}. ${M.isHost ? "Partagez le code d'invitation, puis lancez la saison dès que tout le monde est là (deux au moins) : les places restantes vont à des nations IA." : `${esc(M.manager(d.host) || "L'hôte")} lancera la saison quand tout le monde sera là.`}</span><span class="btns">${M.isHost ? `<button class="btn primary" type="button" data-act="lg-start"${M.members.length >= 2 && !LG.busy ? "" : " disabled"}>Lancer la saison</button>` : ""}${copyBtn}${quitBtn}</span></div>`;
+      return head + out + title + join + members + `</article>`;
+    }
+    const st2 = M.st, res = d.results || [];
+    let dayCard = "";
+    if (d.status === "done") {
+      const c = championOf(d);
+      dayCard = `<div class="trophy">🏆 ${c ? esc(M.nameOf(c)) : "—"} remporte la saison ${d.season || 1}${c === NET.id ? " · bravo !" : ""}${M.isHost ? `<button class="btn primary" type="button" data-act="lg-season"${LG.busy ? " disabled" : ""}>Nouvelle saison</button>` : ""}</div>`;
+    } else if (M.isMember) {
+      const S = lgMySquad(M), mine = st2.fixtures.find((m) => m.h === NET.id || m.a === NET.id), sub = subOf(d, NET.id, st2.season, st2.day);
+      const opp = mine ? mine.h === NET.id ? mine.a : mine.h : null;
+      const where = mine ? mine.neutral ? "terrain neutre" : mine.h === NET.id ? "à domicile" : "à l'extérieur" : "";
+      const who = st2.missing.length ? `En attente de : ${st2.missing.map((u) => esc(M.nameOf(u))).join(", ")}.` : "Tout le monde a validé.";
+      const auto = st2.autoAt && !st2.allIn ? ` Sans réponse, la journée pourra être simulée ${lgIn(st2.autoAt)} (compositions automatiques pour les absents).` : !d.delay && !st2.allIn ? " Pas de délai : il faut attendre tout le monde." : "";
+      const valid = sub ? `<span class="status ok">Composition validée ${lgAgo(sub.ts)}${S.ok && sub.code !== S.code ? " · votre équipe a changé depuis" : ""}</span>` : S.ok ? `<span class="status">À valider</span>` : `<span class="status bad">${esc(S.why)}</span>`;
+      const simBtn = st2.canSim ? `<button class="btn primary" type="button" data-act="lg-sim"${LG.busy || LIVE ? " disabled" : ""}>Simuler ${esc(st2.label)}</button>` : M.isHost && st2.missing.length ? `<button class="btn" type="button" data-act="lg-sim-force"${LG.busy || LIVE ? " disabled" : ""} title="Les absents jouent avec leur dernière composition connue, ou une équipe automatique">Simuler sans attendre</button>` : "";
+      dayCard = `<div class="nextm lg-day"><span class="tm" style="--nc:${opp ? M.colorOf(opp) : "#8d9aa8"}"><i></i>${opp ? esc(M.nameOf(opp)) : "Repos"}</span>
+        <div class="info"><b>${esc(st2.label)}</b>${opp ? ` · ${where}${M.d[memberKey(opp)] ? ` · ${esc(M.manager(opp))}` : ` · nation IA, XV à ${sumAvg(Object.values(defaultLineup(teamPlayers(opp)).xv))}`}` : " · votre équipe ne joue pas"}<br>${who}${auto}<br>${valid}</div>
+        <div class="pr btns"><button class="btn${sub && sub.code === S.code ? "" : " primary"}" type="button" data-act="lg-submit"${S.ok && !LG.busy && !LIVE && !(sub && sub.code === S.code) ? "" : " disabled"}>${sub ? "Revalider ma composition" : "Valider ma composition"}</button>${simBtn}</div></div>
+        <p class="mine-note" style="padding-top:0">Votre composition est celle de l'onglet Ma saison (XV, banc, réserve, tactiques, capitaine)${d.mode === "nation" ? `, avec les seuls joueurs de ${esc((DATA.find((t) => t.code === M.me.nat) || {}).team || "votre nation")}` : " : budget 165 M€, au plus 7 joueurs d'une même nation"}. Validez-la avant chaque journée ; sinon la dernière composition validée (ou une équipe automatique) est alignée.</p>`;
+    } else dayCard = `<div class="net-note off"><span>Vous suivez cette ligue sans y participer (saison en cours, inscriptions closes).</span></div>`;
+    const feed = (Array.isArray(d.feed) ? d.feed : []).slice(-8).reverse().map((f) => `<li><small>${esc(lgAgo(+f.ts || Date.now()))}</small> ${esc(String(f.txt || ""))}</li>`).join("");
+    const days = res.map((_, i) => `<button class="btn${i === (LG.showDay === null ? res.length - 1 : LG.showDay) ? " primary" : ""}" type="button" data-act="lg-day:${i}">${esc(dayLabel(d, i))}</button>`).join("");
+    const shownDay = res.length ? LG.showDay === null ? res.length - 1 : Math.min(LG.showDay, res.length - 1) : -1;
+    const results = shownDay >= 0 ? `<article class="sheet"><div class="head"><h3>Résultats</h3><div class="actions">${days}</div></div>${lgDayHtml(M, shownDay)}</article>` : "";
+    const palm = Array.isArray(d.palm) && d.palm.length ? `<article class="sheet hist"><div class="head"><h3>Palmarès</h3></div><ul>${d.palm.slice().reverse().map((p) => `<li><b>S${p.season}</b> ${esc(p.name || "—")}${p.table && p.table.length > 1 ? ` <span>· puis ${p.table.slice(1).map((r) => esc(r.name)).join(", ")}</span>` : ""}</li>`).join("")}</ul></article>` : "";
+    return head + out + title + `<div class="net-note off lg-bar"><span>Saison ${d.season || 1} · ${d.status === "done" ? "terminée" : `${esc(st2.label)} à jouer · ${res.length}/${M.total} journées`}</span><span class="btns">${copyBtn}${quitBtn}</span></div>` + dayCard + `</article>` + results + `<div class="two"><article class="sheet"><div class="head"><h3>Classement</h3><span class="live-note">saison régulière${d.ko ? " · 4 premiers en demi-finales" : ""}</span></div>${lgTableHtml(M)}</article>
+        <article class="sheet"><div class="head"><h3>Fil d'activité</h3></div><ul class="lg-feed">${feed || "<li><small>Rien pour l'instant.</small></li>"}</ul><div class="head" style="border-top:1px solid var(--line-solid)"><h3>Managers</h3></div>${members}</article></div><article class="sheet cal"><div class="head"><h3>${M.isMember ? "Mon calendrier" : "Calendrier"}</h3></div>${lgCalendarHtml(M)}</article>` + palm;
+  }
+  function lgAct(a, btn) {
+    if (a !== "lg-ok") LG.info = null;
+    if (a === "lg-ok") netRender();
+    else if (a === "lg-create") lgCreate();
+    else if (a.startsWith("lg-open:")) lgWatch(a.slice(8));
+    else if (a === "lg-code") {
+      const v = ($("lgCode") && $("lgCode").value || "").trim();
+      if (/^[a-z0-9]{6,24}$/i.test(v)) lgWatch(v);
+      else {
+        LG.info = "Code d'invitation illisible.";
+        netRender();
+      }
+    } else if (a === "lg-join") lgJoin();
+    else if (a === "lg-start") lgStart();
+    else if (a === "lg-submit") lgSubmit();
+    else if (a === "lg-sim") lgSimulate(false);
+    else if (a === "lg-sim-force") {
+      const M = lgModel();
+      if (!M) return;
+      askConfirm(`Simuler ${M.st.label} sans attendre ${M.st.missing.map((u) => M.nameOf(u)).join(", ")} ? Les absents jouent avec leur dernière composition connue ou une équipe automatique.`, "Simuler").then((ok) => {
+        if (ok) lgSimulate(true);
+      });
+    } else if (a === "lg-season") lgNewSeason();
+    else if (a === "lg-leave") lgLeaveOrDelete();
+    else if (a === "lg-copy") {
+      if (LG.id) copyText(LG.id, btn);
+    } else if (a.startsWith("lg-day:")) {
+      LG.showDay = +a.slice(7);
+      netRender();
+    } else if (a.startsWith("lg-match:")) {
+      const k = a.slice(9);
+      LG.open[k] = !LG.open[k];
+      netRender();
+    }
+  }
+  document.addEventListener("change", (e) => {
+    const s = e.target.closest("[data-lg]");
+    if (!s) return;
+    if (s.dataset.lg === "mode") {
+      LG.mode = s.value;
+      netRender();
+    } else if (s.dataset.lg === "joinNat") LG.joinNat = s.value;
+  });
+  if (location.hostname === "localhost" && window.__rm26) Object.assign(window.__rm26, { LG, lgModel, lgSimulate, lgAct, lgSideOf, lgWatch, lgResim: (day) => {
+    const M = lgModel();
+    return simRound(fixturesFor(M.d, day), (id) => lgSideOf(M, id), roundSeed(M.d, day), (id) => !!M.d[memberKey(id)]);
+  } });
+  var ED = { q: "", nat: "all", key: null, newPlayer: false, lg: "T14", club: null, newClub: false, list: [], unsub: null, err: null, info: null, busy: false };
+  var ED_LG_NAME = { T14: "Top 14", PD2: "Pro D2", URC: "URC", PREM: "Premiership", SRP: "Super Rugby Pacific" };
+  var edCtx = () => Object.assign(packCtx(), { onPlayer: (p, t, isNew) => {
+    pkOnPlayer(p, t, isNew);
+    edSync(p, t, isNew);
+  } });
+  var edId = () => Math.random().toString(36).slice(2, 12);
+  var edOk = () => NET.st === "on" && !!NET.db;
+  function edSync(base, t, isNew) {
+    const key = base._k || t.code + "|" + base.name;
+    if (isNew) {
+      const c = Object.assign({ team: t.team, code: t.code, color: t.color, rank: t.rank }, base);
+      c._id = players.length;
+      c.key = key;
+      players.push(c);
+      byKey.set(key, c);
+    } else {
+      const c = byKey.get(key);
+      if (c) Object.assign(c, base);
+    }
+    $("totalPlayers").textContent = DATA.reduce((s, t2) => s + t2.players.length, 0);
+  }
+  function pkTag() {
+    const n = pkActive(), tag = $("packTag"), hint = $("editorHint");
+    if (tag) {
+      tag.hidden = !n;
+      tag.textContent = `+${n}`;
+      tag.title = `${n} modification${n > 1 ? "s" : ""} de packs de données active${n > 1 ? "s" : ""}`;
+    }
+    if (hint) hint.textContent = n ? `${n} modification${n > 1 ? "s" : ""} active${n > 1 ? "s" : ""} : ${[...PK.applied.map((p) => p.name), PK.mine && packCount(PK.mine) ? PK.mine.name : null].filter(Boolean).slice(0, 3).join(", ")}.` : "Corrigez une note, ajoutez un joueur ou un club, partagez votre pack avec la communauté.";
+  }
+  function pkBoot() {
+    if (!edOk() || ED.unsub) return;
+    try {
+      ED.unsub = NET.db.collection("packs").orderBy("ts", "desc").limit(50).onSnapshot((s) => {
+        ED.list = s.docs.filter((x) => x.exists).map((x) => Object.assign({ id: x.id }, x.data())).filter((p) => Array.isArray(p.ops));
+        ED.err = null;
+        edRender();
+      }, (e) => {
+        ED.err = e && e.code || "unavailable";
+        edRender();
+      });
+    } catch (e) {
+      ED.err = "unavailable";
+    }
+  }
+  var edRender = () => {
+    if (state.view === "editor") render();
+  };
+  function edMine() {
+    if (!PK.mine) PK.mine = newPack(`Pack de ${netName(NET.id) || myName()}`, netName(NET.id) || "");
+    return PK.mine;
+  }
+  function edCommit(op) {
+    const v = validatePack({ v: PACK_V, name: "x", ops: [op] }, packCtx());
+    if (!v.ok) {
+      tell("Modification refusée : " + v.errors.map((e) => e.replace(/^modification \d+ : /, "")).join(" · "));
+      return false;
+    }
+    const mine = edMine();
+    const add = op.op === "player" ? mine.ops.find((o) => o.op === "addPlayer" && `${o.team}|${o.p.name}` === op.key) : null;
+    if (add) {
+      if (op.set.name !== void 0 && op.set.name !== add.p.name) {
+        tell("Un joueur ajouté par votre pack ne peut pas être renommé : retirez-le et ajoutez-le de nouveau.");
+        return false;
+      }
+      Object.assign(add.p, op.set);
+    } else mergeOp(mine, op);
+    applyPack({ v: PACK_V, ops: [op] }, edCtx());
+    mine.date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    pkSave();
+    pkTag();
+    return true;
+  }
+  var edVal = (id) => {
+    const el = $(id);
+    if (!el) return void 0;
+    const v = el.value.trim();
+    return v === "" ? void 0 : el.type === "number" ? Number(v) : v;
+  };
+  var edColor = (id) => {
+    const el = $(id);
+    return el ? el.value.toLowerCase() : void 0;
+  };
+  function edSavePlayer() {
+    const fields = { name: edVal("ed_name"), club: edVal("ed_club"), n: +edVal("ed_n"), age: edVal("ed_age"), caps: edVal("ed_caps"), hl: edVal("ed_hl") };
+    NOTE_KEYS.forEach((k) => {
+      fields[k] = edVal("ed_" + k);
+    });
+    if (ED.newPlayer) {
+      const team = edVal("ed_team");
+      if (!team) {
+        tell("Choisissez la nation du joueur.");
+        return;
+      }
+      const p = {};
+      Object.keys(fields).forEach((k) => {
+        if (fields[k] !== void 0) p[k] = fields[k];
+      });
+      if (p.caps === void 0) p.caps = 0;
+      if (edCommit({ op: "addPlayer", team, p })) {
+        ED.newPlayer = false;
+        ED.key = `${team}|${p.name}`;
+        ED.info = `${p.name} ajouté à la nation et à votre pack.`;
+        render();
+      }
+      return;
+    }
+    const f = findPlayer(packCtx(), ED.key);
+    if (!f) {
+      ED.key = null;
+      render();
+      return;
+    }
+    const set = {};
+    Object.keys(fields).forEach((k) => {
+      if (fields[k] !== void 0 && fields[k] !== f.p[k] && !(k === "hl" && fields[k] === (f.p.hl || ""))) set[k] = fields[k];
+    });
+    if (!Object.keys(set).length) {
+      ED.info = "Aucun changement à enregistrer.";
+      render();
+      return;
+    }
+    if (edCommit({ op: "player", key: ED.key, set })) {
+      ED.info = `${f.p.name} : modification enregistrée dans votre pack.`;
+      render();
+    }
+  }
+  function edSaveClub() {
+    if (ED.newClub) {
+      const club = { club: edVal("ed_ncclub"), code: (edVal("ed_nccode") || "").toUpperCase(), ville: edVal("ed_ncville"), stade: edVal("ed_ncstade"), color: edColor("ed_nccolor") };
+      if (edCommit({ op: "addClub", lg: "NAT", club })) {
+        ED.newClub = false;
+        ED.info = `${club.club} ajouté au vivier de Nationale (il pourra monter en Pro D2 dans les carrières créées désormais).`;
+        render();
+      }
+      return;
+    }
+    const c = findClub(packCtx(), ED.lg, ED.club);
+    if (!c) {
+      ED.club = null;
+      render();
+      return;
+    }
+    const fields = { club: edVal("ed_cname"), ville: edVal("ed_ville"), stade: edVal("ed_stade"), color: edColor("ed_color"), budget: edVal("ed_budget"), prestige: edVal("ed_prestige"), lvl: edVal("ed_lvl") };
+    const set = {};
+    Object.keys(fields).forEach((k) => {
+      if (fields[k] !== void 0 && fields[k] !== c[k]) set[k] = fields[k];
+    });
+    if (!Object.keys(set).length) {
+      ED.info = "Aucun changement à enregistrer.";
+      render();
+      return;
+    }
+    if (edCommit({ op: "club", lg: ED.lg, code: ED.club, set })) {
+      ED.info = `${c.club} : fiche modifiée dans votre pack.`;
+      render();
+    }
+  }
+  function edReload(msg) {
+    askConfirm(msg + " La page va se recharger pour relire les données de base.", "Recharger").then((ok) => {
+      if (ok) location.reload();
+    });
+  }
+  function edImport() {
+    const raw = ($("edImport") && $("edImport").value || "").trim();
+    if (!raw) {
+      ED.info = "Collez d'abord un code de pack (NRP1…) ou son JSON.";
+      render();
+      return;
+    }
+    const pack = decodePack(raw);
+    if (!pack) {
+      ED.info = "Ce texte n'est pas un pack lisible.";
+      render();
+      return;
+    }
+    const v = validatePack(pack, packCtx()), s = packSummary(pack);
+    const desc = `« ${pack.name} »${pack.author ? ` de ${pack.author}` : ""} : ${pack.ops.length} modification${pack.ops.length > 1 ? "s" : ""} (${s.players} joueurs modifiés, ${s.added} ajoutés, ${s.clubs} clubs modifiés, ${s.addedClubs} ajoutés)${v.ok ? "" : ` ; ${v.errors.length} invalide${v.errors.length > 1 ? "s" : ""}, ignorée${v.errors.length > 1 ? "s" : ""}`}.`;
+    askConfirm(`Appliquer le pack ${desc}`, "Appliquer").then((ok) => {
+      if (!ok) return;
+      const id = pack.id || "imp-" + edId();
+      PK.applied = PK.applied.filter((p) => p.id !== id);
+      PK.applied.push({ id, name: pack.name, author: pack.author, date: pack.date, ops: pack.ops, ts: Date.now() });
+      applyPack(pack, edCtx());
+      pkSave();
+      pkTag();
+      ED.info = `Pack « ${pack.name} » appliqué.`;
+      if ($("edImport")) $("edImport").value = "";
+      render();
+    });
+  }
+  async function edPublish() {
+    const mine = PK.mine;
+    if (!mine || !packCount(mine)) {
+      tell("Votre pack est vide : modifiez d'abord un joueur ou un club.");
+      return;
+    }
+    if (!edOk()) {
+      tell("Publier demande le jeu en ligne (page ouverte depuis claude.ai ou le site publié).");
+      return;
+    }
+    const author = await askText("Votre nom d'auteur, affiché avec le pack :", mine.author || netName(NET.id) || "");
+    if (author === null) return;
+    mine.author = author.trim().slice(0, 30);
+    if (!mine.id) mine.id = edId();
+    mine.date = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+    pkSave();
+    const doc = { id: mine.id, host: NET.id, hostName: mine.author, ts: Date.now(), name: mine.name, author: mine.author, date: mine.date, ops: mine.ops, n: mine.ops.length };
+    ED.busy = true;
+    render();
+    try {
+      await NET.db.doc("packs/" + mine.id).set(doc);
+      ED.info = `Pack « ${mine.name} » publié (${mine.ops.length} modification${mine.ops.length > 1 ? "s" : ""}).`;
+    } catch (e) {
+      ED.info = e && e.code === "permission_denied" ? "Publication refusée par le serveur." : "La publication n'a pas abouti, réessayez.";
+    }
+    ED.busy = false;
+    render();
+  }
+  function edApplyPub(id) {
+    const pub = ED.list.find((p) => p.id === id);
+    if (!pub) return;
+    const pack = { v: pub.v || PACK_V, name: String(pub.name || "Pack").slice(0, 40), author: String(pub.author || "").slice(0, 30), date: String(pub.date || "").slice(0, 10), ops: pub.ops };
+    const v = validatePack(pack, packCtx());
+    PK.applied = PK.applied.filter((p) => p.id !== id);
+    PK.applied.push({ id, name: pack.name, author: pack.author, date: pack.date, ops: pack.ops, ts: pub.ts || Date.now() });
+    applyPack(pack, edCtx());
+    pkSave();
+    pkTag();
+    ED.info = `Pack « ${pack.name} » appliqué${v.ok ? "" : ` (${v.errors.length} modification${v.errors.length > 1 ? "s" : ""} invalide${v.errors.length > 1 ? "s" : ""} ignorée${v.errors.length > 1 ? "s" : ""})`}.`;
+    render();
+  }
+  var edInp = `style="background:var(--panel);color:var(--text);border:1px solid var(--line-solid);border-radius:8px;padding:7px 9px;font:500 14px var(--body);width:100%"`;
+  var edF = (id, label, v, o) => `<label class="ed-f"><span>${label}</span><input id="${id}" ${o.type === "number" ? `type="number" min="${o.min}" max="${o.max}"` : `maxlength="${o.max || 40}"`}${o.type === "color" ? ' type="color"' : ""} value="${esc(v === void 0 || v === null ? "" : v)}" ${edInp}></label>`;
+  var edSel = (id, label, opts, cur) => `<label class="ed-f"><span>${label}</span><select id="${id}" ${edInp}>${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  var edOpLabel = (o) => {
+    if (o.op === "player") {
+      const f = findPlayer(packCtx(), o.key);
+      return [f ? `${f.p.name} (${f.t.code})` : o.key, Object.keys(o.set).map((k) => `${k === "n" ? "poste" : k === "name" ? "nom" : k === "age" ? "âge" : k === "caps" ? "sél." : k === "hl" ? "accroche" : k.toUpperCase()} → ${esc(String(o.set[k]).slice(0, 30))}`).join(", ")];
+    }
+    if (o.op === "addPlayer") return [`${o.p.name} (${o.team})`, `joueur ajouté · ${POSLONG[o.p.n] || "?"} · ${o.p.ovr}`];
+    if (o.op === "club") {
+      const c = findClub(packCtx(), o.lg, o.code);
+      return [c ? c.club : o.code, `${ED_LG_NAME[o.lg] || o.lg} · ${Object.keys(o.set).map((k) => `${k} → ${esc(String(o.set[k]).slice(0, 30))}`).join(", ")}`];
+    }
+    if (o.op === "addClub") return [o.club.club, `club ajouté au vivier de Nationale (${o.club.ville})`];
+    return [o.op, ""];
+  };
+  function edPlayerForm() {
+    const isNew = ED.newPlayer, f = isNew ? null : findPlayer(packCtx(), ED.key);
+    if (!isNew && !f) return "";
+    const p = f ? f.p : {}, t = f ? f.t : null;
+    const natOpts = [...DATA].sort((a, b) => a.rank - b.rank).map((x) => [x.code, x.team]);
+    return `<div class="ed-form"><h5>${isNew ? "Nouveau joueur" : `${esc(p.name)} · ${esc(t.team)}${p.pack ? " · ajouté par un pack" : ""}`}</h5>
+      <div class="ed-grid">${isNew ? edSel("ed_team", "Nation", natOpts, ED.nat !== "all" ? ED.nat : "FRA") : ""}
+        ${edF("ed_name", "Nom", p.name, { max: 40 })}${edF("ed_club", "Club", p.club, { max: 40 })}${edSel("ed_n", "Poste", Object.keys(POSLONG).map((n) => [n, `${n} · ${POSLONG[n]}`]), p.n || 10)}
+        ${edF("ed_age", "Âge", p.age, { type: "number", min: 16, max: 45 })}${edF("ed_caps", "Sélections 2026", p.caps, { type: "number", min: 0, max: 200 })}
+        ${NOTE_KEYS.map((k) => edF("ed_" + k, k === "ovr" ? "Note globale" : k.toUpperCase(), p[k], { type: "number", min: 1, max: 99 })).join("")}
+        <label class="ed-f ed-wide"><span>Accroche</span><input id="ed_hl" maxlength="160" value="${esc(p.hl || "")}" ${edInp}></label></div>
+      <div class="btns"><button class="btn primary" type="button" data-act="ed-save-player">${isNew ? "Ajouter à mon pack" : "Enregistrer dans mon pack"}</button><button class="btn" type="button" data-act="ed-cancel">Fermer</button></div></div>`;
+  }
+  function edClubForm() {
+    if (ED.newClub) return `<div class="ed-form"><h5>Nouveau club de Nationale</h5><p class="mine-note" style="padding:0 0 8px">Il rejoint le vivier des clubs qui peuvent monter en Pro D2 dans les carrières créées après coup (les championnats existants gardent leur calendrier).</p>
+      <div class="ed-grid">${edF("ed_ncclub", "Nom du club", "", { max: 40 })}${edF("ed_nccode", "Code (2 à 6 lettres)", "", { max: 6 })}${edF("ed_ncville", "Ville", "", { max: 40 })}${edF("ed_ncstade", "Stade", "", { max: 50 })}${edF("ed_nccolor", "Couleur", "#1c3f95", { type: "color" })}</div>
+      <div class="btns"><button class="btn primary" type="button" data-act="ed-save-club">Ajouter à mon pack</button><button class="btn" type="button" data-act="ed-cancel">Fermer</button></div></div>`;
+    const c = findClub(packCtx(), ED.lg, ED.club);
+    if (!c) return "";
+    return `<div class="ed-form"><h5>${esc(c.club)} · ${ED_LG_NAME[ED.lg]}</h5>
+      <div class="ed-grid">${edF("ed_cname", "Nom", c.club, { max: 40 })}${edF("ed_ville", "Ville", c.ville, { max: 40 })}${edF("ed_stade", "Stade", c.stade, { max: 50 })}${edF("ed_color", "Couleur", c.color, { type: "color" })}
+        ${edF("ed_budget", "Budget (M€)", c.budget, { type: "number", min: 1, max: 80 })}${edF("ed_prestige", "Prestige (1-5)", c.prestige, { type: "number", min: 1, max: 5 })}${ED.lg === "T14" ? "" : edF("ed_lvl", "Niveau de l'effectif généré", c.lvl, { type: "number", min: 55, max: 90 })}</div>
+      <div class="btns"><button class="btn primary" type="button" data-act="ed-save-club">Enregistrer dans mon pack</button><button class="btn" type="button" data-act="ed-cancel">Fermer</button></div></div>`;
+  }
+  function edListHtml() {
+    const q = ED.q.toLowerCase();
+    const list = players.filter((p) => (ED.nat === "all" || p.code === ED.nat) && (!q || (p.name + " " + p.club).toLowerCase().includes(q))).sort((a, b) => b.ovr - a.ovr || a.name.localeCompare(b.name, "fr")).slice(0, q || ED.nat !== "all" ? 40 : 12);
+    return list.map((p) => `<button class="row ${tier(p.ovr)}" type="button" data-act="ed-pick:${esc(p.key)}"${p.key === ED.key ? ' aria-current="true"' : ""}><span class="o">${p.ovr}</span><span><div class="nm">${esc(p.name)}</div><div class="cl">${natTag(p)} ${POSLONG[p.n]} · ${esc(p.club)}${p.age ? ` · ${p.age} ans` : ""}</div></span>${p.pack || p._k || PK.mine && PK.mine.ops.some((o) => o.op === "player" && o.key === p.key) ? '<span class="tag">modifié</span>' : ""}</button>`).join("") || `<div class="room"><small>Aucun joueur ne correspond.</small></div>`;
+  }
+  function editorView() {
+    const nAct = pkActive(), mine = PK.mine, nMine = packCount(mine);
+    const head = `<article class="sheet fan ed"><div class="head"><h3><i></i>Éditeur de données</h3><div class="k"><span><b>${nAct}</b>modif. active${nAct > 1 ? "s" : ""}</span><span><b>${nMine}</b>dans mon pack</span></div></div>`;
+    let out = "";
+    if (ED.info) out += `<div class="net-note off"><span>${esc(ED.info)}</span><button class="btn" type="button" data-act="ed-ok">OK</button></div>`;
+    out += `<p class="mine-note" style="padding-top:14px">Corrigez une note ou une fiche, ajoutez un joueur à une nation ou un club au vivier de Nationale : chaque changement s'applique aussitôt et s'enregistre dans votre pack, réappliqué à chaque ouverture du jeu par-dessus les données de base. Vos sauvegardes restent valables. Exportez le pack, partagez son code, ou publiez-le pour que d'autres l'appliquent.</p>`;
+    out += `<h4 class="oth">Mon pack</h4><div class="lobby">`;
+    if (mine) out += `<div class="room"><b>${esc(mine.name)}</b><small>${mine.author ? `par ${esc(mine.author)} · ` : ""}${esc(mine.date || "")} · ${nMine} modification${nMine > 1 ? "s" : ""}${mine.id ? " · publié" : ""}</small><div class="btns"><button class="btn" type="button" data-act="ed-rename">Renommer</button><button class="btn" type="button" data-act="ed-json">JSON</button><button class="btn" type="button" data-act="ed-code">Copier le code</button><button class="btn primary" type="button" data-act="ed-publish"${ED.busy ? " disabled" : ""}>${mine.id ? "Republier" : "Publier"}</button><button class="btn" type="button" data-act="ed-clear">Vider</button></div></div>`;
+    else out += `<div class="room"><small>Votre pack se crée à la première modification.</small></div>`;
+    if (mine) mine.ops.forEach((o) => {
+      const [a, b] = edOpLabel(o);
+      out += `<div class="room"><b>${esc(a)}</b><small>${b}</small><button class="btn" type="button" data-act="ed-drop:${esc(opTarget(o))}">Retirer</button></div>`;
+    });
+    out += `<div class="room"><input id="edImport" placeholder="Code de pack (NRP1…) ou JSON à importer" ${edInp.replace("width:100%", "flex:1;min-width:160px")}><button class="btn" type="button" data-act="ed-import">Importer</button></div></div>`;
+    if (PK.applied.length) {
+      out += `<h4 class="oth">Packs appliqués</h4><div class="lobby">`;
+      PK.applied.forEach((p) => {
+        out += `<div class="room"><b>${esc(p.name)}</b><small>${p.author ? `par ${esc(p.author)} · ` : ""}${esc(p.date || "")} · ${packCount(p)} modification${packCount(p) > 1 ? "s" : ""}</small><button class="btn" type="button" data-act="ed-unapply:${esc(p.id)}">Retirer</button></div>`;
+      });
+      out += `</div>`;
+    }
+    const natOpts = [["all", "Toutes les nations"]].concat([...DATA].sort((a, b) => a.rank - b.rank).map((t) => [t.code, t.team]));
+    out += `<h4 class="oth">Joueurs</h4><div class="lobby"><div class="room ed-filters"><input id="edQ" type="search" placeholder="Rechercher un joueur ou un club" value="${esc(ED.q)}" data-ed="q" ${edInp.replace("width:100%", "flex:1;min-width:160px")}><select data-ed="nat" ${edInp.replace("width:100%", "width:auto")}>${natOpts.map(([v, l]) => `<option value="${v}"${v === ED.nat ? " selected" : ""}>${esc(l)}</option>`).join("")}</select><button class="btn" type="button" data-act="ed-new">Nouveau joueur</button></div>
+      ${edPlayerForm()}<div class="pick ed-pick"><div class="list" id="edList">${edListHtml()}</div></div></div>`;
+    const clubs = ED.lg === "T14" ? CLUBS : WORLD_LISTS[ED.lg] || [];
+    out += `<h4 class="oth">Clubs</h4><div class="lobby"><div class="room ed-filters"><select data-ed="lg" ${edInp.replace("width:100%", "width:auto")}>${PACK_LG.map((l) => `<option value="${l}"${l === ED.lg ? " selected" : ""}>${ED_LG_NAME[l]}</option>`).join("")}</select><select data-ed="club" ${edInp.replace("width:100%", "flex:1;min-width:160px")}><option value="">Choisir un club…</option>${[...clubs].sort((a, b) => a.club.localeCompare(b.club, "fr")).map((c) => `<option value="${esc(c.code)}"${c.code === ED.club ? " selected" : ""}>${esc(c.club)}</option>`).join("")}</select><button class="btn" type="button" data-act="ed-newclub">Ajouter un club de Nationale</button></div>${edClubForm()}</div>`;
+    out += `<h4 class="oth">Packs publiés</h4><div class="lobby">`;
+    if (NET.st === "boot") out += `<div class="room"><small><span class="dots"></span> Connexion au jeu en ligne…</small></div>`;
+    else if (!edOk()) out += `<div class="room"><small>La liste des packs publiés demande le jeu en ligne : ouvrez cette page depuis claude.ai ou depuis le site publié. L'import par code fonctionne partout.</small></div>`;
+    else if (ED.err) out += `<div class="room"><small>Liste indisponible pour l'instant (${esc(ED.err)}).</small></div>`;
+    else if (!ED.list.length) out += `<div class="room"><small>Aucun pack publié pour l'instant : soyez le premier !</small></div>`;
+    else ED.list.forEach((p) => {
+      const ap = PK.applied.find((x) => x.id === p.id), n = p.ops.length, mineOne = p.host === NET.id;
+      out += `<div class="room${ap ? " applied" : ""}"><b>${esc(String(p.name || "Pack").slice(0, 40))}</b><small>par ${esc(p.author || netName(p.host) || p.hostName || "un joueur")} · ${esc(String(p.date || "").slice(0, 10))} · ${n} modification${n > 1 ? "s" : ""}${ap ? " · appliqué" : ""}</small><div class="btns">${ap ? `${p.ts > ap.ts ? `<button class="btn" type="button" data-act="ed-apply:${esc(p.id)}">Mettre à jour</button>` : ""}<button class="btn" type="button" data-act="ed-unapply:${esc(p.id)}">Retirer</button>` : PK.mine && PK.mine.id === p.id ? `<small>le vôtre</small>` : `<button class="btn primary" type="button" data-act="ed-apply:${esc(p.id)}">Appliquer</button>`}${mineOne ? `<button class="btn" type="button" data-act="ed-delete:${esc(p.id)}">Supprimer</button>` : ""}</div></div>`;
+    });
+    out += `</div>`;
+    return head + out + `</article>`;
+  }
+  function editorRender() {
+    $("editor").innerHTML = editorView();
+    pkTag();
+  }
+  function edAct(a, btn) {
+    if (a !== "ed-ok") ED.info = null;
+    if (a === "ed-ok") render();
+    else if (a.startsWith("ed-pick:")) {
+      ED.key = a.slice(8);
+      ED.newPlayer = false;
+      render();
+      const f = document.querySelector(".ed-form");
+      if (f && NARROW.matches) f.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (a === "ed-new") {
+      ED.newPlayer = true;
+      ED.key = null;
+      render();
+    } else if (a === "ed-newclub") {
+      ED.newClub = true;
+      render();
+    } else if (a === "ed-cancel") {
+      ED.key = null;
+      ED.newPlayer = false;
+      ED.newClub = false;
+      ED.club = null;
+      render();
+    } else if (a === "ed-save-player") edSavePlayer();
+    else if (a === "ed-save-club") edSaveClub();
+    else if (a.startsWith("ed-drop:")) {
+      const t = a.slice(8);
+      if (PK.mine) {
+        dropOp(PK.mine, t);
+        pkSave();
+        edReload("Modification retirée de votre pack.");
+      }
+    } else if (a.startsWith("ed-unapply:")) {
+      const id = a.slice(11), p = PK.applied.find((x) => x.id === id);
+      PK.applied = PK.applied.filter((x) => x.id !== id);
+      pkSave();
+      edReload(`Pack « ${p ? p.name : id} » retiré.`);
+    } else if (a.startsWith("ed-apply:")) edApplyPub(a.slice(9));
+    else if (a.startsWith("ed-delete:")) {
+      const id = a.slice(10);
+      askConfirm("Supprimer ce pack publié ? Ceux qui l'ont appliqué le gardent dans leur navigateur.", "Supprimer").then((ok) => {
+        if (!ok || !edOk()) return;
+        NET.db.doc("packs/" + id).delete().then(() => {
+          if (PK.mine && PK.mine.id === id) {
+            delete PK.mine.id;
+            pkSave();
+          }
+          ED.info = "Pack supprimé.";
+          render();
+        }).catch(() => {
+          ED.info = "Suppression refusée.";
+          render();
+        });
+      });
+    } else if (a === "ed-rename") {
+      askText("Nom de votre pack :", PK.mine ? PK.mine.name : "").then((v) => {
+        if (v && PK.mine) {
+          PK.mine.name = v.trim().slice(0, 40) || PK.mine.name;
+          pkSave();
+          render();
+        }
+      });
+    } else if (a === "ed-json") {
+      if (PK.mine) showCopy("Votre pack au format JSON : copiez-le dans un fichier pour le conserver ou le transmettre.", JSON.stringify(PK.mine, null, 1));
+    } else if (a === "ed-code") {
+      if (PK.mine) copyText(encodePack(PK.mine), btn);
+    } else if (a === "ed-publish") edPublish();
+    else if (a === "ed-clear") {
+      askConfirm("Vider votre pack ? Toutes vos modifications seront retirées.", "Vider").then((ok) => {
+        if (ok) {
+          PK.mine = null;
+          pkSave();
+          edReload("Pack vidé.");
+        }
+      });
+    } else if (a === "ed-import") edImport();
+  }
+  document.addEventListener("change", (e) => {
+    const el = e.target.closest("[data-ed]");
+    if (!el || state.view !== "editor") return;
+    const k = el.dataset.ed;
+    if (k === "nat") {
+      ED.nat = el.value;
+      ED.key = null;
+      render();
+    } else if (k === "lg") {
+      ED.lg = el.value;
+      ED.club = null;
+      ED.newClub = false;
+      render();
+    } else if (k === "club") {
+      ED.club = el.value || null;
+      ED.newClub = false;
+      render();
+    }
+  });
+  document.addEventListener("input", (e) => {
+    const el = e.target.closest('[data-ed="q"]');
+    if (!el || state.view !== "editor") return;
+    ED.q = el.value.trim();
+    const l = $("edList");
+    if (l) l.innerHTML = edListHtml();
+  });
+  pkTag();
+  if (location.hostname === "localhost" && window.__rm26) Object.assign(window.__rm26, { PK, ED, edCommit, edCtx, packCtx, pkActive, PK_LOAD });
   function modeStatus() {
     const se = season(), nat2 = isNat();
     const seTxt = (s) => s.closed ? "saison terminée" : `${roundLabel2(s, s.day + 1).replace(/^./, (c) => c.toLowerCase())} à venir · ${myConfRank(s)}${myConfRank(s) === 1 ? "re" : "e"} de sa conférence`;
@@ -15330,7 +17098,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     return `<button class="resume" type="button" data-nav="${l.mode}"><span class="k">Reprendre là où vous étiez · ${ago}</span><b>${names[l.mode] || l.mode}</b><small>${esc(st2[l.mode] || "")}</small><span class="cta">→</span></button>`;
   }
   function render() {
-    const mode = state.view, homeMode = mode === "home", sheetMode = mode === "sheet", mineMode = mode === "mine", fanMode = mode === "fantasy", clubMode = mode === "club", cardsMode = mode === "cards";
+    const mode = state.view, homeMode = mode === "home", sheetMode = mode === "sheet", mineMode = mode === "mine", fanMode = mode === "fantasy", clubMode = mode === "club", cardsMode = mode === "cards", edMode = mode === "editor";
     $("homeBlock").hidden = !homeMode;
     $("methodBlock").hidden = !cardsMode;
     $("xvBlock").hidden = !cardsMode;
@@ -15341,6 +17109,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     $("mineBlock").hidden = !mineMode;
     $("fantasyBlock").hidden = !fanMode;
     $("clubBlock").hidden = !clubMode;
+    $("editorBlock").hidden = !edMode;
     const navKey = homeMode ? "home" : clubMode ? "club" : fanMode ? isNat() ? "nation" : "fantasy" : "players";
     document.querySelectorAll("[data-nav]").forEach((b) => {
       if (b.classList.contains("mode") || b.closest(".home-more,.resume")) return;
@@ -15353,6 +17122,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       $("resume").innerHTML = resumeView();
     }
     if (clubMode) clubRender();
+    if (edMode) editorRender();
     if (fanMode) {
       $("fantasy").innerHTML = fanView();
       netAfterRender();
