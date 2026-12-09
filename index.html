@@ -66,7 +66,7 @@ h1{font-size:clamp(40px,7vw,72px);line-height:1;text-transform:uppercase;margin:
 header.top{position:sticky;top:0;z-index:6;background:var(--bar);backdrop-filter:blur(10px);border-bottom:1px solid var(--line-solid)}
 header.top .bar{display:flex;align-items:center;gap:18px;min-height:58px}
 .brand{background:none;border:0;color:var(--text);cursor:pointer;text-align:left;padding:0;font:inherit;display:flex;flex-direction:column;line-height:1;gap:3px}
-.brand .kicker{font-size:10px}.brand strong{font:700 22px var(--display);text-transform:uppercase;letter-spacing:.04em}
+.brand .kicker{font-size:10px}.brand .ver{font-weight:600;color:var(--text);opacity:.75;letter-spacing:.08em}.brand strong{font:700 22px var(--display);text-transform:uppercase;letter-spacing:.04em}
 .mainnav{display:flex;gap:4px;margin-left:auto}
 .theme{background:none;border:1px solid var(--line-solid);color:var(--muted);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:16px;line-height:1;flex:none;padding:0}
 .theme:hover{color:var(--text);border-color:var(--gold-2)}
@@ -271,6 +271,7 @@ table.stats th{width:220px;color:var(--accent);font-family:var(--display);font-w
 .btn:hover{border-color:var(--gold-1)}
 .btn.primary{background:var(--accent);color:#1a1405;border-color:var(--accent)}
 .btn[disabled]{opacity:.45;cursor:default}
+.btn.danger{color:var(--bad);border-color:rgba(228,106,106,.45);background:transparent}.btn.danger:hover{background:rgba(228,106,106,.12);border-color:var(--bad)}
 .mine-note{margin:0;padding:0 18px 14px;color:var(--muted);font-size:13px}
 .sheet.mine .head h3 i{background:var(--accent)}
 .pick{width:min(760px,100%)}
@@ -703,7 +704,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
 <body>
 <header class="top">
   <div class="wrap bar">
-    <button class="brand" type="button" data-nav="home"><span class="kicker">Saison 2026</span><strong>Rugby Manager 26</strong></button>
+    <button class="brand" type="button" data-nav="home"><span class="kicker">Saison 2026 · <b class="ver" title="Version du jeu">v44</b></span><strong>Rugby Manager 26</strong></button>
     <nav class="mainnav" aria-label="Sections">
       <button type="button" data-nav="home">Accueil</button>
       <button type="button" data-nav="nation">Sélectionneur</button>
@@ -720,7 +721,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     <div class="hero2">
       <div class="kicker">Rugby international · année 2026</div>
       <h1>Rugby Manager 26</h1>
-      <p class="lede">Trois façons de jouer avec les notes de <span id="totalPlayers">580</span> internationaux des douze nations : dirigez une sélection nationale, montez une équipe fantasy à budget, ou prenez les rênes d'un club du Top 14 pour une carrière.</p>
+      <p class="lede">Trois façons de jouer avec les notes de <span id="totalPlayers">580</span> internationaux des douze nations : dirigez une sélection nationale, montez une équipe fantasy à budget, ou prenez les rênes d'un club (Top 14, Pro D2, URC, Premiership, Super Rugby) pour une carrière.</p>
     </div>
     <div id="resume"></div>
     <div class="modes" id="modes"></div>
@@ -812,8 +813,8 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   </section>
 
   <section class="block" id="clubBlock" hidden>
-    <h2>Mode Club · Top 14</h2>
-    <details class="about"><summary>Les règles du jeu</summary><p class="sub">Prenez les rênes d'un club du Top 14 2026-2027 : héritez de son effectif et de sa masse salariale, disputez la saison (26 journées, barrages, demi-finales, finale au Stade de France), recrutez pendant les fenêtres de mercato et construisez une carrière sur plusieurs saisons, avec vieillissement, retraites, jeunes de l'académie et un président dont les exigences montent avec les résultats. Autour de vous, le monde vit : Pro D2 avec montées et descentes, Champions Cup et Challenge Cup contre les clubs d'URC et de Premiership, fenêtres internationales qui vous privent de vos internationaux, clubs IA qui recrutent et vendent entre eux (onglet Monde).</p></details>
+    <h2>Mode Club · Carrière</h2>
+    <details class="about"><summary>Les règles du jeu</summary><p class="sub">Prenez les rênes d'un club de Top 14, de Pro D2, d'URC, de Premiership ou d'une franchise de Super Rugby Pacific (saison 2026-2027) : héritez de son effectif et de sa masse salariale, disputez la saison au format réel de son championnat (journées, phase finale, finale), recrutez pendant les fenêtres de mercato et construisez une carrière sur plusieurs saisons, avec vieillissement, retraites, jeunes de l'académie et un président dont les exigences montent avec les résultats. Autour de vous, le monde vit : les cinq championnats simulés en parallèle, montées et descentes entre Top 14 et Pro D2, Champions Cup et Challenge Cup, fenêtres internationales (Rugby Championship, tournée d'automne, Six Nations) qui vous privent de vos internationaux, clubs IA qui recrutent et vendent entre eux (onglet Monde).</p></details>
     <div class="sheets" id="club"></div>
   </section>
 
@@ -9132,75 +9133,92 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   // src/engine/calendar.js
   var W = (m, o) => Object.assign({ m }, o);
   var WEEKS = [
-    W("Septembre", { t14: 0, pd2: 0 }),
-    W("Septembre", { t14: 1, pd2: 1 }),
-    W("Septembre", { t14: 2, pd2: 2 }),
-    W("Septembre", { t14: 3, pd2: 3 }),
-    W("Octobre", { t14: 4, pd2: 4 }),
-    W("Octobre", { t14: 5, pd2: 5 }),
-    W("Octobre", { t14: 6, pd2: 6 }),
-    W("Octobre", { t14: 7, pd2: 7 }),
-    W("Novembre", { t14: 8, pd2: 8, intl: "aut1" }),
+    W("Septembre", { t14: 0, pd2: 0, urc: 0, prem: 0, intl: "rc1" }),
+    W("Septembre", { t14: 1, pd2: 1, urc: 1, prem: 1, intl: "rc2" }),
+    W("Septembre", { t14: 2, pd2: 2, urc: 2, prem: 2, intl: "rc3" }),
+    W("Septembre", { t14: 3, pd2: 3, urc: 3, prem: 3, intl: "rc4" }),
+    W("Octobre", { t14: 4, pd2: 4, urc: 4, prem: 4 }),
+    W("Octobre", { t14: 5, pd2: 5, urc: 5, prem: 5 }),
+    W("Octobre", { t14: 6, pd2: 6, urc: 6, prem: 6 }),
+    W("Octobre", { t14: 7, pd2: 7, prem: 7 }),
+    W("Novembre", { t14: 8, pd2: 8, urc: 7, intl: "aut1" }),
     W("Novembre", { t14: 9, pd2: 9, intl: "aut2" }),
     W("Novembre", { pd2: 10, intl: "aut3" }),
-    W("Novembre", { t14: 10, pd2: 11, intl: "autF" }),
+    W("Novembre", { t14: 10, pd2: 11, urc: 8, intl: "autF" }),
     W("Décembre", { eu: "p1", pd2: 12 }),
     W("Décembre", { eu: "p2", pd2: 13 }),
-    W("Décembre", { t14: 11, pd2: 14 }),
-    W("Décembre", { t14: 12, pd2: 15 }),
-    W("Janvier", { t14: 13, pd2: 16 }),
+    W("Décembre", { t14: 11, pd2: 14, urc: 9, prem: 8 }),
+    W("Décembre", { t14: 12, pd2: 15, urc: 10, prem: 9 }),
+    W("Janvier", { t14: 13, pd2: 16, urc: 11, prem: 10 }),
     W("Janvier", { eu: "p3", pd2: 17 }),
     W("Janvier", { eu: "p4", pd2: 18 }),
-    W("Janvier", { t14: 14, pd2: 19 }),
-    W("Février", { t14: 15, pd2: 20, intl: "6n1" }),
-    W("Février", { t14: 16, pd2: 21, intl: "6n2" }),
-    W("Février", { pd2: 22, intl: "6n3" }),
-    W("Mars", { t14: 17, pd2: 23 }),
-    W("Mars", { t14: 18, pd2: 24, intl: "6n4" }),
-    W("Mars", { t14: 19, pd2: 25, intl: "6n5" }),
-    W("Mars", { t14: 20, pd2: 26 }),
-    W("Avril", { t14: 21, pd2: 27 }),
-    W("Avril", { eu: "r16", pd2: 28 }),
-    W("Avril", { eu: "qf", pd2: 29 }),
-    W("Avril", { t14: 22, pd2: "bar" }),
-    W("Mai", { t14: 23, pd2: "demi" }),
-    W("Mai", { eu: "sf", pd2: "fin" }),
-    W("Mai", { t14: 24 }),
-    W("Mai", { t14: 25 }),
-    W("Mai", { eu: "f" }),
-    W("Juin", { t14: "bar", acc: true }),
-    W("Juin", { t14: "demi" }),
-    W("Juin", { t14: "fin" })
+    W("Janvier", { t14: 14, pd2: 19, urc: 12, prem: 11 }),
+    W("Février", { t14: 15, pd2: 20, prem: 12, srp: 0, intl: "6n1" }),
+    W("Février", { t14: 16, pd2: 21, urc: 13, prem: 13, srp: 1, intl: "6n2" }),
+    W("Février", { pd2: 22, srp: 2, intl: "6n3" }),
+    W("Mars", { t14: 17, pd2: 23, urc: 14, prem: 14, srp: 3 }),
+    W("Mars", { t14: 18, pd2: 24, srp: 4, intl: "6n4" }),
+    W("Mars", { t14: 19, pd2: 25, srp: 5, intl: "6n5" }),
+    W("Mars", { t14: 20, pd2: 26, urc: 15, prem: 15, srp: 6 }),
+    W("Avril", { t14: 21, pd2: 27, urc: 16, prem: 16, srp: 7 }),
+    W("Avril", { eu: "r16", pd2: 28, srp: 8 }),
+    W("Avril", { eu: "qf", pd2: 29, srp: 9 }),
+    W("Avril", { t14: 22, pd2: "bar", urc: 17, prem: 17, srp: 10 }),
+    W("Mai", { t14: 23, pd2: "demi", srp: 11 }),
+    W("Mai", { eu: "sf", pd2: "fin", srp: 12 }),
+    W("Mai", { t14: 24, urc: "qf", srp: 13 }),
+    W("Mai", { t14: 25, urc: "demi", prem: "demi", srp: 14 }),
+    W("Mai", { eu: "f", srp: 15 }),
+    W("Juin", { t14: "bar", acc: true, srp: "bar" }),
+    W("Juin", { t14: "demi", urc: "fin", prem: "fin", srp: "demi" }),
+    W("Juin", { t14: "fin", srp: "fin" })
   ];
   var NWEEKS = WEEKS.length;
   var T14_ROUNDS = 26;
   var PD2_ROUNDS = 30;
-  var ROUNDS_OF = { T14: T14_ROUNDS, PD2: PD2_ROUNDS };
+  var ROUNDS_OF = { T14: T14_ROUNDS, PD2: PD2_ROUNDS, URC: 18, PREM: 18, SRP: 16 };
+  var LGKEY = { T14: "t14", PD2: "pd2", URC: "urc", PREM: "prem", SRP: "srp" };
+  var LG_FMT = {
+    T14: { n: 14, ko: ["bar", "demi", "fin"], q: 6, neutral: ["demi", "fin"], rel: true, finLabel: "Finale · Stade de France" },
+    PD2: { n: 16, ko: ["bar", "demi", "fin"], q: 6, neutral: ["fin"], rel: true },
+    URC: { n: 16, ko: ["qf", "demi", "fin"], q: 8, neutral: [] },
+    PREM: { n: 10, ko: ["demi", "fin"], q: 4, neutral: ["fin"], finLabel: "Finale · Twickenham" },
+    SRP: { n: 11, ko: ["bar", "demi", "fin"], q: 6, neutral: [] }
+  };
+  var SIX = ["FRA", "ENG", "IRL", "SCO", "WAL", "ITA"];
+  var SOUTH = ["NZL", "AUS", "RSA", "ARG"];
   var INTL = {
+    rc1: { nats: SOUTH, comp: "rc", label: "Rugby Championship · 3e journée" },
+    rc2: { nats: SOUTH, comp: "rc", label: "Rugby Championship · 4e journée" },
+    rc3: { nats: SOUTH, comp: "rc", label: "Rugby Championship · 5e journée" },
+    rc4: { nats: SOUTH, comp: "rc", label: "Rugby Championship · 6e journée" },
     aut1: { nats: null, comp: "aut", label: "Tournée d'automne · 1re journée" },
     aut2: { nats: null, comp: "aut", label: "Tournée d'automne · 2e journée" },
     aut3: { nats: null, comp: "aut", label: "Tournée d'automne · 3e journée" },
     autF: { nats: null, comp: "aut", label: "Finales de la Nations Championship" },
-    "6n1": { nats: ["FRA", "ENG", "IRL", "SCO", "WAL", "ITA"], comp: "6n", label: "Tournoi des Six Nations · 1re journée" },
-    "6n2": { nats: ["FRA", "ENG", "IRL", "SCO", "WAL", "ITA"], comp: "6n", label: "Tournoi des Six Nations · 2e journée" },
-    "6n3": { nats: ["FRA", "ENG", "IRL", "SCO", "WAL", "ITA"], comp: "6n", label: "Tournoi des Six Nations · 3e journée" },
-    "6n4": { nats: ["FRA", "ENG", "IRL", "SCO", "WAL", "ITA"], comp: "6n", label: "Tournoi des Six Nations · 4e journée" },
-    "6n5": { nats: ["FRA", "ENG", "IRL", "SCO", "WAL", "ITA"], comp: "6n", label: "Tournoi des Six Nations · 5e journée" }
+    "6n1": { nats: SIX, comp: "6n", label: "Tournoi des Six Nations · 1re journée" },
+    "6n2": { nats: SIX, comp: "6n", label: "Tournoi des Six Nations · 2e journée" },
+    "6n3": { nats: SIX, comp: "6n", label: "Tournoi des Six Nations · 3e journée" },
+    "6n4": { nats: SIX, comp: "6n", label: "Tournoi des Six Nations · 4e journée" },
+    "6n5": { nats: SIX, comp: "6n", label: "Tournoi des Six Nations · 5e journée" }
   };
-  var COMPNAME = { T14: "Top 14", PD2: "Pro D2", CC: "Champions Cup", CH: "Challenge Cup", ACC: "Access-match" };
+  var INTL_NAME = { rc: "le Rugby Championship", aut: "la tournée d'automne", "6n": "le Tournoi des Six Nations" };
+  var COMPNAME = { T14: "Top 14", PD2: "Pro D2", URC: "URC", PREM: "Premiership", SRP: "Super Rugby", CC: "Champions Cup", CH: "Challenge Cup", ACC: "Access-match" };
   var KO_LABEL = { bar: "Barrages", demi: "Demi-finales", fin: "Finale", r16: "Huitièmes de finale", qf: "Quarts de finale", sf: "Demi-finales", f: "Finale" };
   var ORD = (n) => `${n}${n === 1 ? "re" : "e"}`;
   function roundLabel(comp, rd) {
     if (typeof rd === "number") return comp === "CC" || comp === "CH" ? `${ORD(rd + 1)} journée de poule` : `${ORD(rd + 1)} journée`;
     if (comp === "ACC") return "Access-match";
-    const l = KO_LABEL[rd] || String(rd);
-    return comp === "T14" && rd === "fin" ? "Finale · Stade de France" : l;
+    const l = KO_LABEL[rd] || String(rd), f = LG_FMT[comp];
+    return rd === "fin" && f && f.finLabel ? f.finLabel : l;
   }
   function roundAt(comp, wk) {
     const w = WEEKS[wk];
     if (!w) return null;
-    if (comp === "T14") return w.t14 === void 0 ? null : w.t14;
-    if (comp === "PD2") return w.pd2 === void 0 ? null : w.pd2;
+    if (LGKEY[comp]) {
+      const v = w[LGKEY[comp]];
+      return v === void 0 ? null : v;
+    }
     if (comp === "CC" || comp === "CH") return w.eu || null;
     if (comp === "ACC") return w.acc ? "acc" : null;
     return null;
@@ -9212,9 +9230,11 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     const w = WEEKS[wk];
     if (!w) return { items: [], intl: null, m: "" };
     const items = [];
-    if (w.t14 !== void 0) items.push({ comp: "T14", rd: w.t14, label: `${COMPNAME.T14} · ${roundLabel("T14", w.t14)}` });
-    if (w.acc) items.push({ comp: "ACC", rd: "acc", label: "Access-match Top 14 / Pro D2" });
-    if (w.pd2 !== void 0) items.push({ comp: "PD2", rd: w.pd2, label: `${COMPNAME.PD2} · ${roundLabel("PD2", w.pd2)}` });
+    Object.keys(LGKEY).forEach((lg) => {
+      const rd = w[LGKEY[lg]];
+      if (rd !== void 0) items.push({ comp: lg, rd, label: `${COMPNAME[lg]} · ${roundLabel(lg, rd)}` });
+      if (lg === "T14" && w.acc) items.push({ comp: "ACC", rd: "acc", label: "Access-match Top 14 / Pro D2" });
+    });
     if (w.eu) {
       items.push({ comp: "CC", rd: w.eu, label: `${COMPNAME.CC} · ${roundLabel("CC", w.eu)}` });
       items.push({ comp: "CH", rd: w.eu, label: `${COMPNAME.CH} · ${roundLabel("CH", w.eu)}` });
@@ -9292,7 +9312,31 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     { club: "Exeter Chiefs", code: "EXE", ville: "Exeter", nat: "ENG", color: "#1f1f1f", stade: "Sandy Park", budget: 20, prestige: 3, lvl: 72 },
     { club: "Newcastle Red Bulls", code: "NEW", ville: "Newcastle", nat: "ENG", color: "#c60c30", stade: "Kingston Park", budget: 15, prestige: 1, lvl: 69 }
   ];
+  var SUPER = [
+    { club: "Crusaders", code: "CRU", ville: "Christchurch", nat: "NZL", color: "#c8102e", stade: "Te Kaha · One New Zealand Stadium", budget: 18, prestige: 5, lvl: 77, bilan: "Quatorze titres, le club le plus titré de l'histoire du Super Rugby, qui inaugure son nouveau stade couvert en 2026." },
+    { club: "Chiefs", code: "CHI", ville: "Hamilton", nat: "NZL", color: "#e3a600", stade: "FMG Stadium Waikato", budget: 17, prestige: 4, lvl: 77, bilan: "Finalistes trois années de suite, les Chiefs courent après un troisième titre." },
+    { club: "Blues", code: "BLU", ville: "Auckland", nat: "NZL", color: "#003da5", stade: "Eden Park", budget: 17, prestige: 4, lvl: 76, bilan: "Champions 2024, la franchise d'Auckland reste l'un des effectifs les plus riches du Pacifique." },
+    { club: "Hurricanes", code: "HUR", ville: "Wellington", nat: "NZL", color: "#f7b500", stade: "Sky Stadium", budget: 16, prestige: 4, lvl: 76, bilan: "Champions 2016, les Hurricanes de Wellington visent une nouvelle phase finale." },
+    { club: "Highlanders", code: "HIG", ville: "Dunedin", nat: "NZL", color: "#13294b", stade: "Forsyth Barr Stadium", budget: 14, prestige: 2, lvl: 72, bilan: "Champions 2015, les Highlanders reconstruisent autour de leurs jeunes d'Otago." },
+    { club: "Moana Pasifika", code: "MOA", ville: "Auckland", nat: "SAM", color: "#0f6b7a", stade: "North Harbour Stadium", budget: 9, prestige: 1, lvl: 70, bilan: "La franchise des îles du Pacifique, créée en 2022, a signé sa meilleure saison en 2025." },
+    { club: "ACT Brumbies", code: "BRU", ville: "Canberra", nat: "AUS", color: "#0d2c54", stade: "GIO Stadium", budget: 15, prestige: 3, lvl: 74, bilan: "Double champion (2001, 2004), la franchise australienne la plus régulière en phase finale." },
+    { club: "Queensland Reds", code: "RED", ville: "Brisbane", nat: "AUS", color: "#9d2235", stade: "Suncorp Stadium", budget: 16, prestige: 3, lvl: 75, bilan: "Champions 2011, les Reds fournissent le gros du contingent des Wallabies." },
+    { club: "NSW Waratahs", code: "WAR", ville: "Sydney", nat: "AUS", color: "#1e90ff", stade: "Allianz Stadium", budget: 15, prestige: 3, lvl: 73, bilan: "Champions 2014, les Waratahs de Sydney veulent retrouver la phase finale." },
+    { club: "Western Force", code: "FOR", ville: "Perth", nat: "AUS", color: "#004b87", stade: "HBF Park", budget: 12, prestige: 2, lvl: 71, bilan: "De retour dans la compétition depuis 2020, la Force de Perth monte en puissance." },
+    { club: "Fijian Drua", code: "DRU", ville: "Suva", nat: "FIJ", color: "#1f8dbf", stade: "HFC Bank Stadium", budget: 8, prestige: 1, lvl: 71, bilan: "La franchise fidjienne, entrée en 2022, s'appuie sur les internationaux restés aux îles et un public en fusion." }
+  ];
   var CLUB_ALIAS = {
+    "Blues": "BLU",
+    "Chiefs": "CHI",
+    "Crusaders": "CRU",
+    "Highlanders": "HIG",
+    "Hurricanes": "HUR",
+    "Moana Pasifika": "MOA",
+    "ACT Brumbies": "BRU",
+    "NSW Waratahs": "WAR",
+    "Queensland Reds": "RED",
+    "Western Force": "FOR",
+    "Fijian Drua": "DRU",
     "Leinster": "LEI",
     "Leinster, puis Connacht": "CON",
     "Munster": "MUN",
@@ -9357,6 +9401,22 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     RSA: [
       ["Johan", "Pieter", "Ruan", "Jaco", "Dewald", "Francois", "Christiaan", "Hanro", "Thabo", "Sipho", "Lukhanyo", "Andile", "Marnus", "Divan", "Gerhard", "Stefan", "Wian", "Zander", "Tshepo", "Bongani", "Reinhardt", "Kobus"],
       ["van der Merwe", "Botha", "du Plessis", "Nel", "Pretorius", "van Zyl", "Steyn", "Kriel", "Venter", "Fourie", "Mahlangu", "Dlamini", "Nkosi", "Mthembu", "Jacobs", "Coetzee", "Joubert", "Smit", "Louw", "Marais", "Visagie", "Brink", "Oosthuizen", "Roux", "Swanepoel", "Ndlovu"]
+    ],
+    NZL: [
+      ["Liam", "Jack", "Noah", "Oliver", "Hunter", "Mason", "Caleb", "Josh", "Finn", "Tyler", "Ethan", "Blake", "Tamati", "Wiremu", "Kaleb", "Cam", "Sione", "Tevita", "Anton", "Dalton", "Quinn", "Ruben", "Isaia", "Fletcher", "Rawiri", "Hemi", "Manaaki", "Te Ariki", "Logan", "Connor"],
+      ["Smith", "Williams", "Taylor", "Thompson", "Walker", "Brown", "Wilson", "Harris", "Te Rangi", "Ngatai", "Parata", "Hohepa", "Waititi", "Rangi", "Tuipulotu", "Fainga'anuku", "Havili", "Lakai", "Ratima", "Kemara", "Jacomb", "Lord", "Christie", "Reihana", "Perofeta", "Papali'i", "Vaa'i", "Macdonald", "Robertson", "Grace", "Tuivasa", "Pokere", "Mitchell", "Dixon"]
+    ],
+    AUS: [
+      ["Lachlan", "Jack", "Liam", "Harry", "Noah", "Oliver", "Cooper", "Angus", "Hamish", "Charlie", "Riley", "Hunter", "Max", "Kai", "Tane", "Josh", "Ben", "Tom", "Will", "Fraser", "Jed", "Mack", "Rob", "Darcy", "Carlo", "Dylan", "Len", "Nick", "Zac", "Ned"],
+      ["Smith", "Jones", "Brown", "Wilson", "Taylor", "Johnson", "Thompson", "McKenzie", "Campbell", "Wright", "Gordon", "Robertson", "Nasser", "Uru", "Hodge", "Swain", "Frost", "Pietsch", "Harrison", "Donaldson", "Bell", "Kellaway", "Fa'amausili", "Toomua", "Hanigan", "Pollard", "Fitzgerald", "Mackay", "O'Connor", "Reilly", "Paisami", "Daugunu"]
+    ],
+    FIJ: [
+      ["Josua", "Semi", "Vinaya", "Waisea", "Setareki", "Peni", "Tevita", "Viliame", "Jone", "Mesulame", "Ratu", "Isoa", "Eroni", "Sireli", "Leone", "Kalaveti", "Api", "Levani", "Taniela", "Ilaisa", "Simione", "Kitione", "Selesitino", "Frank", "Elia"],
+      ["Tuisova", "Nakarawa", "Habosi", "Botitu", "Ravai", "Mawi", "Kuruvoli", "Tuicuvu", "Matawalu", "Dolokoto", "Naulago", "Ikanivere", "Tagitagivalu", "Doge", "Derenalagi", "Masirewa", "Waqa", "Rokodugunu", "Lomani", "Kunavula", "Nasilasila", "Vatubua", "Tuilagi", "Rayasi", "Koroiduadua"]
+    ],
+    SAM: [
+      ["Sione", "Tevita", "Lopeti", "Semisi", "Taniela", "Fotu", "Malakai", "Manu", "Pita", "Viliami", "Siua", "Ioane", "Lalomilo", "Afa", "Taleni", "Isi", "Sama", "Alamanda", "Tupou", "Solomone"],
+      ["Fifita", "Taufa", "Lotoahea", "Fonoti", "Fa'atau", "Leota", "Ahki", "Mafi", "Vailanu", "Finau", "Tu'ipulotu", "Faleafa", "Toloa", "Matagi", "Taumalolo", "Tupou", "Havili", "Lam", "Seumanutafa", "Tuala"]
     ]
   };
 
@@ -9408,33 +9468,40 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     const out = [], foreign = o && o.foreign || 0;
     for (let n = 1; n <= 15; n++) for (let i = have[n]; i < PLAN[n]; i++) {
       const age = rint2(20, 33), ovr = clampN3(56, 82, lvl + rint2(-5, 4) - (age <= 21 ? 4 : 0));
-      const pn = foreign && rnd2() < foreign ? pickNat(nat2, rnd2) : nat2;
+      const pn = foreign && rnd2() < foreign ? pickNat(nat2, rnd2, o && o.alts) : nat2;
       out.push(genPlayer({ n, ovr, age, cc, yr, nat: pn, id: nextId2() }, rnd2));
     }
     return out;
   }
-  var pickNat = (nat2, rnd2) => {
-    const alts = Object.keys(NAMES).filter((k) => k !== nat2);
-    return alts[Math.floor(rnd2() * alts.length)];
+  var NORTH = ["FRA", "IRL", "SCO", "WAL", "ENG", "ITA", "RSA"];
+  var pickNat = (nat2, rnd2, alts) => {
+    const a = (alts || NORTH).filter((k) => k !== nat2 && NAMES[k]);
+    return a[Math.floor(rnd2() * a.length)];
   };
   function guessAge(p) {
     const h = seedFrom(p.name || "");
     const a = 22 + h % 11;
     return p.ovr >= 86 ? clampN3(25, 31, a) : a;
   }
-  function roundRobin(codes, rnd2) {
-    const n = codes.length, arr = codes.slice().sort(() => rnd2() - 0.5), rounds = [];
+  function singleRR(codes, rnd2) {
+    const arr = shuffle(codes, rnd2), odd = arr.length % 2 === 1;
+    if (odd) arr.push(null);
+    const n = arr.length, rounds = [];
     for (let r = 0; r < n - 1; r++) {
       const ms = [];
       for (let i = 0; i < n / 2; i++) {
         const a = arr[i], b = arr[n - 1 - i];
+        if (a === null || b === null) continue;
         ms.push((i === 0 ? r % 2 : i % 2) ? [a, b] : [b, a]);
       }
       rounds.push(ms);
       arr.splice(1, 0, arr.pop());
     }
-    const back = rounds.map((ms) => ms.map(([h, a]) => [a, h]));
-    return rounds.concat(back);
+    return rounds;
+  }
+  function roundRobin(codes, rnd2) {
+    const rounds = singleRR(codes, rnd2);
+    return rounds.concat(rounds.map((ms) => ms.map(([h, a]) => [a, h])));
   }
   function shuffle(a, rnd2) {
     const r = a.slice();
@@ -9443,6 +9510,80 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       [r[i], r[j]] = [r[j], r[i]];
     }
     return r;
+  }
+  function urcFixtures(codes, groups, rnd2) {
+    const base = singleRR(codes, rnd2), where = /* @__PURE__ */ new Map();
+    base.forEach((ms) => ms.forEach(([h, a]) => {
+      where.set(h + "|" + a, true);
+    }));
+    const derbies = [];
+    groups.forEach((g) => {
+      const rr = singleRR(g, rnd2);
+      rr.forEach((ms, i) => {
+        (derbies[i] = derbies[i] || []).push(...ms.map(([h, a]) => where.has(h + "|" + a) ? [a, h] : [h, a]));
+      });
+    });
+    const out = base.slice();
+    const slots = [9, 10, 15];
+    derbies.forEach((ms, i) => {
+      const at = Math.min(out.length, slots[i] !== void 0 ? slots[i] : out.length);
+      out.splice(at, 0, ms);
+    });
+    return balanceHome(out);
+  }
+  function superFixtures(codes, rnd2) {
+    const arr = shuffle(codes, rnd2), n = arr.length;
+    if (n % 2 === 0) return roundRobin(arr, rnd2).slice(0, 2 * (n - 1));
+    const rounds = [];
+    for (let r = 0; r < n; r++) {
+      const ms = [];
+      for (let i = 0; i < n; i++) {
+        const j = ((r - i) % n + n) % n;
+        if (i < j) ms.push((i + r) % 2 ? [arr[i], arr[j]] : [arr[j], arr[i]]);
+      }
+      rounds.push(ms);
+    }
+    const cyc = (d) => {
+      const seq = [];
+      for (let k = 0, v = 0; k < n; k++, v = (v + d) % n) seq.push(v);
+      return seq;
+    };
+    const split = (seq, home) => {
+      const edges = seq.map((v, i) => home ? [arr[v], arr[seq[(i + 1) % n]]] : [arr[seq[(i + 1) % n]], arr[v]]);
+      const left = edges.pop();
+      const A = edges.filter((_, i) => i % 2 === 0), B = edges.filter((_, i) => i % 2 === 1);
+      return { A, B, left };
+    };
+    const c1 = split(cyc(1), true);
+    let c2 = null;
+    const s2 = cyc(2);
+    for (let k = 0; k < n && !c2; k++) {
+      const c = split(s2, false);
+      if (!c1.left.some((x) => c.left.includes(x))) c2 = c;
+      else s2.push(s2.shift());
+    }
+    const extra = [c1.A, c1.B, c2.A, c2.B, [c1.left, c2.left]];
+    const out = rounds.slice(), slots = [3, 6, 9, 12, 14];
+    extra.forEach((ms, i) => out.splice(Math.min(out.length, slots[i]), 0, ms));
+    return balanceHome(out);
+  }
+  function balanceHome(rounds) {
+    const home = {}, games = {};
+    rounds.forEach((ms) => ms.forEach(([h, a]) => {
+      home[h] = (home[h] || 0) + 1;
+      home[a] = home[a] || 0;
+      games[h] = (games[h] || 0) + 1;
+      games[a] = (games[a] || 0) + 1;
+    }));
+    const dev = (c) => home[c] - games[c] / 2;
+    for (let pass = 0; pass < 4; pass++) rounds.forEach((ms) => ms.forEach((m) => {
+      if (dev(m[0]) - dev(m[1]) > 1) {
+        home[m[0]]--;
+        home[m[1]]++;
+        m.reverse();
+      }
+    }));
+    return rounds;
   }
   function poolSchedule(teams, rnd2) {
     const n = teams.length, key = (a, b) => a < b ? a + "-" + b : b + "-" + a;
@@ -9561,22 +9702,33 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   var winner = (m) => m.hs >= m.as ? m.h : m.a;
   var loser = (m) => m.hs >= m.as ? m.a : m.h;
   function leagueKo(stage, tbl, ko, lg) {
-    const tb = tbl.map((r) => r.code);
+    const tb = tbl.map((r) => r.code), fmt = LG_FMT[lg] || LG_FMT.T14, neutral = fmt.neutral.includes(stage), rank = (c) => tb.indexOf(c);
+    const order = (x, y) => rank(x) <= rank(y) ? { h: x, a: y, neutral } : { h: y, a: x, neutral };
     if (stage === "bar") return [{ h: tb[2], a: tb[5] }, { h: tb[3], a: tb[4] }];
+    if (stage === "qf") return [{ h: tb[0], a: tb[7] }, { h: tb[1], a: tb[6] }, { h: tb[2], a: tb[5] }, { h: tb[3], a: tb[4] }];
     if (stage === "demi") {
-      const bar = ko.bar || [];
-      if (bar.length < 2) return null;
-      return [{ h: tb[0], a: winner(bar[1]), neutral: lg === "T14" }, { h: tb[1], a: winner(bar[0]), neutral: lg === "T14" }];
+      if (fmt.ko.includes("bar")) {
+        const bar = ko.bar || [];
+        if (bar.length < 2) return null;
+        return [{ h: tb[0], a: winner(bar[1]), neutral }, { h: tb[1], a: winner(bar[0]), neutral }];
+      }
+      if (fmt.ko.includes("qf")) {
+        const qf = ko.qf || [];
+        if (qf.length < 4) return null;
+        const w = qf.map(winner).sort((a, b) => rank(a) - rank(b));
+        return [order(w[0], w[3]), order(w[1], w[2])];
+      }
+      return [{ h: tb[0], a: tb[3], neutral }, { h: tb[1], a: tb[2], neutral }];
     }
     if (stage === "fin") {
       const d = ko.demi || [];
       if (d.length < 2) return null;
-      return [{ h: winner(d[0]), a: winner(d[1]), neutral: true }];
+      return [order(winner(d[0]), winner(d[1]))];
     }
     return null;
   }
   function finalRank(tbl, ko, code) {
-    const tb = tbl.map((r) => r.code), bar = ko.bar || [], demi = ko.demi || [], fin = (ko.fin || [])[0];
+    const tb = tbl.map((r) => r.code), bar = ko.bar || ko.qf || [], demi = ko.demi || [], fin = (ko.fin || [])[0];
     if (fin && fin.hs !== void 0) {
       if (winner(fin) === code) return 1;
       if (fin.h === code || fin.a === code) return 2;
@@ -9652,6 +9804,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   function eligible(p, club) {
     if (!p || p.age > 35) return false;
     if (p.nat === "ENG" && club && club.lg !== "PREM") return false;
+    if (p.nat === "NZL" && club && club.lg !== "SRP") return false;
     return p.caps > 0 && p.ovr >= 74 && p.age <= 34 || p.ovr >= 80 && p.age <= 31;
   }
   function callups(players2, clubs, nats) {
@@ -9908,7 +10061,10 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   }
 
   // src/engine/season.js
-  var LGNAME = { T14: "Top 14", PD2: "Pro D2", URC: "United Rugby Championship", PREM: "Premiership" };
+  var LEAGUES = ["T14", "PD2", "URC", "PREM", "SRP"];
+  var LGNAME = { T14: "Top 14", PD2: "Pro D2", URC: "United Rugby Championship", PREM: "Premiership", SRP: "Super Rugby Pacific" };
+  var EURO_LGS = ["T14", "URC", "PREM"];
+  var CHAMP_TITLE = { T14: "Champion de France · Bouclier de Brennus", PD2: "Champion de Pro D2", URC: "Champion d'URC", PREM: "Champion d'Angleterre · Premiership", SRP: "Champion du Super Rugby Pacific" };
   var codesOf = (U, lg) => Object.values(U.clubs).filter((c) => c.lg === lg).map((c) => c.code);
   var seasonLabel = (yr) => `${yr}-${String(yr + 1).slice(2)}`;
   var nm = (U, code) => U.clubs[code] ? U.clubs[code].name : code;
@@ -9971,23 +10127,27 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     return { k, n: b.n, name: b.name, nat: b.code || b.nat || "FRA", caps: b.caps || 0, ovr: b.ovr, pui: b.pui, vit: b.vit, tec: b.tec, def: b.def, pie: b.pie, men: b.men, age, contrat, cc, pot: potential(b.ovr, age, rnd2), tr: newTraits(rnd2), hist: [] };
   }
   function addWorld(U, DATA2, yr, rnd2, used) {
-    const { rint: rint2 } = rngHelpers(rnd2), taken = new Set(Object.values(U.clubs).map((c) => c.name));
+    const { rint: rint2 } = rngHelpers(rnd2), taken = new Set(Object.values(U.clubs).map((c) => c.name)), created = /* @__PURE__ */ new Set();
+    const fresh = !Object.values(U.clubs).some((c) => c.lg !== "T14");
     used = used || new Set(U.pl.map((p) => p.k));
-    PROD2.filter((d) => !taken.has(d.club) && !U.clubs[d.code]).forEach((d) => {
-      U.clubs[d.code] = Object.assign(newClub(d, "PD2"), { strat: pickStrat(d, rnd2) });
-    });
-    while (codesOf(U, "PD2").length < 16) addNationale(U, yr, rnd2, 65);
-    URC.forEach((d) => {
-      if (!U.clubs[d.code]) U.clubs[d.code] = Object.assign(newClub(d, "URC"), { strat: pickStrat(d, rnd2) });
-    });
-    PREM.forEach((d) => {
-      if (!U.clubs[d.code]) U.clubs[d.code] = Object.assign(newClub(d, "PREM"), { strat: pickStrat(d, rnd2) });
-    });
+    const add = (d, lg) => {
+      if (U.clubs[d.code]) return;
+      U.clubs[d.code] = Object.assign(newClub(d, lg), { strat: pickStrat(d, rnd2) });
+      created.add(d.code);
+    };
+    PROD2.filter((d) => !taken.has(d.club)).forEach((d) => add(d, "PD2"));
+    while (codesOf(U, "PD2").length < 16) {
+      const c = addNationale(U, yr, rnd2, 65);
+      if (!c) break;
+    }
+    URC.forEach((d) => add(d, "URC"));
+    PREM.forEach((d) => add(d, "PREM"));
+    SUPER.forEach((d) => add(d, "SRP"));
     DATA2.forEach((t) => t.players.forEach((b) => {
       const k = t.code + "|" + b.name;
       if (used.has(k)) return;
       const cc = CLUB_ALIAS[b.club];
-      if (!cc || !U.clubs[cc]) return;
+      if (!cc || !U.clubs[cc] || !(fresh || created.has(cc))) return;
       used.add(k);
       const age = guessAge(b);
       U.pl.push(Object.assign(fromBase(k, Object.assign({ code: t.code }, b), cc, age, yr + rint2(1, 3), rnd2)));
@@ -9996,13 +10156,15 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       if (c.lg === "T14") return;
       const have = U.pl.filter((p) => p.cc === c.code);
       if (have.length >= 30) return;
-      fillSquad(c.code, c.lvl, yr, c.nat, have, () => nextId(U), rnd2, { foreign: c.lg === "PD2" ? 0.1 : 0.2 }).forEach((p) => U.pl.push(p));
+      const o = c.lg === "PD2" ? { foreign: 0.1 } : c.lg === "SRP" ? { foreign: 0.15, alts: ["NZL", "AUS", "FIJ", "SAM", "RSA"] } : { foreign: 0.2 };
+      fillSquad(c.code, c.lvl, yr, c.nat, have, () => nextId(U), rnd2, o).forEach((p) => U.pl.push(p));
     });
     indexU(U);
     Object.values(U.clubs).forEach((c) => {
       if (!c.cap) c.cap = r1(payroll(U, c.code) * 1.05 + c.budget * 0.03);
     });
     refreshLevels(U);
+    return [...created];
   }
   function addNationale(U, yr, rnd2, lvl) {
     const taken = new Set(Object.values(U.clubs).map((c2) => c2.name)), opts = NATIONALE.filter((d2) => !taken.has(d2[0]) && !U.clubs[d2[1]]);
@@ -10022,7 +10184,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
   }
   function defaultQual(U) {
     const out = { CC: {}, CH: {} };
-    ["T14", "URC", "PREM"].forEach((lg) => {
+    EURO_LGS.forEach((lg) => {
       const codes = codesOf(U, lg), pref = (EURO_2026.CC[lg] || []).concat(EURO_2026.CH[lg] || []).filter((c) => codes.includes(c));
       const rest = codes.filter((c) => !pref.includes(c)).sort((a, b) => U.clubs[b].prestige - U.clubs[a].prestige || U.clubs[b].budget - U.clubs[a].budget);
       const order = pref.concat(rest);
@@ -10031,11 +10193,35 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     });
     return out;
   }
+  function urcGroups(U, codes) {
+    const by = {};
+    codes.forEach((c) => {
+      const n = U.clubs[c].nat;
+      (by[n] = by[n] || []).push(c);
+    });
+    const groups = Object.values(by).sort((a, b) => a.length - b.length);
+    while (groups.length > 1 && groups[0].length < 4) {
+      const s = groups.shift();
+      groups[0].push(...s);
+      groups.sort((a, b) => a.length - b.length);
+    }
+    return groups;
+  }
+  function leagueFixtures(U, lg, codes, rnd2) {
+    let fx;
+    if (lg === "URC") fx = urcFixtures(codes, urcGroups(U, codes), rnd2);
+    else if (lg === "SRP") fx = superFixtures(codes, rnd2);
+    else fx = roundRobin(codes, rnd2);
+    const n = ROUNDS_OF[lg];
+    if (fx.length > n) fx = fx.slice(0, n);
+    while (fx.length < n) fx.push([]);
+    return fx;
+  }
   function newSeason(U, yr, qual, rnd2) {
     const S = { yr, wk: 0, ph: "reg", lg: {}, cups: {}, acc: null, my: [], pl: {}, stats: {}, away: [], sel: {}, log: [], events: [], qual };
-    ["T14", "PD2"].forEach((lg) => {
+    LEAGUES.forEach((lg) => {
       const codes = codesOf(U, lg);
-      S.lg[lg] = { codes, fx: roundRobin(codes, rnd2), res: [], ko: {} };
+      if (codes.length) S.lg[lg] = { codes, fx: leagueFixtures(U, lg, codes, rnd2), res: [], ko: {} };
     });
     ["CC", "CH"].forEach((comp) => {
       const pools = drawPools(comp, qual[comp], rnd2);
@@ -10049,6 +10235,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     }));
     return S;
   }
+  var seasonLeagues = (S) => LEAGUES.filter((lg) => S.lg[lg] && S.lg[lg].codes);
   var leagueOf = (U, code) => U.clubs[code] ? U.clubs[code].lg : null;
   var tableOf = (S, lg) => standings(S.lg[lg].codes, S.lg[lg].res);
   var isKoRound = (rd) => typeof rd !== "number";
@@ -10071,7 +10258,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     const w = WEEKS[S.wk];
     if (!w) return [];
     const out = [];
-    ["T14", "PD2"].forEach((lg) => {
+    seasonLeagues(S).forEach((lg) => {
       const rd = roundAt(lg, S.wk);
       if (rd === null) return;
       const L = S.lg[lg];
@@ -10125,7 +10312,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
         if (m.h === code || m.a === code) out.push(Object.assign({ comp, rd }, m));
       }));
     };
-    ["T14", "PD2"].forEach((lg) => scan(lg, S.lg[lg]));
+    seasonLeagues(S).forEach((lg) => scan(lg, S.lg[lg]));
     ["CC", "CH"].forEach((c) => scan(c, S.cups[c]));
     if (S.acc && (S.acc.h === code || S.acc.a === code)) out.push(Object.assign({ comp: "ACC", rd: "acc" }, S.acc));
     const wkOf = (m) => {
@@ -10246,6 +10433,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     m.at = r.at;
     return m;
   }
+  var intlTag = (w, yr) => w.comp === "6n" ? `Tournoi ${yr + 1}` : w.comp === "rc" ? `Rugby Championship ${yr}` : `automne ${yr}`;
   function applyIntl(U, S, ctx2) {
     const w = intlAt(S.wk);
     if (!w) {
@@ -10255,11 +10443,10 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     const sel = callups(U.pl, U.clubs, w.nats);
     S.sel = sel;
     S.away = Object.values(sel).flat();
-    const yr = S.yr + (w.comp === "6n" ? 1 : 0);
+    const tag = intlTag(w, S.yr);
     S.away.forEach((k) => {
       const p = U.idx.get(k);
       if (!p) return;
-      const tag = w.comp === "6n" ? `Tournoi ${yr}` : `automne ${yr}`;
       p.sel = p.sel || [];
       if (!p.sel.includes(tag)) p.sel.push(tag);
       p.sel = p.sel.slice(-8);
@@ -10312,6 +10499,14 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       if (x.p !== PH && x.tries >= 3) say(ctx2, `${x.tries === 3 ? "Triplé" : "Quadruplé"} de ${x.p.name} (${(ti ? A : H).name}) contre ${(ti ? H : A).name} en ${lbl}.`, x.p.cc === ctx2.me ? "good" : "", x.p.cc === ctx2.me ? "both" : "world");
     }));
   }
+  function regEndText(U, lg, tbl) {
+    const f = LG_FMT[lg], n = tbl.length, q = tbl.slice(0, f.q).map((r) => nm(U, r.code)).join(", ");
+    const stage = f.ko[0] === "qf" ? "les quarts de finale" : f.ko[0] === "demi" ? "les demi-finales" : "la phase finale";
+    let rel = "";
+    if (lg === "T14") rel = ` ${nm(U, tbl[n - 1].code)} descend en Pro D2.`;
+    else if (lg === "PD2") rel = ` ${nm(U, tbl[n - 2].code)} et ${nm(U, tbl[n - 1].code)} descendent en Nationale.`;
+    return `${LGNAME[lg]} : ${nm(U, tbl[0].code)} termine en tête de la phase régulière ; ${q} joueront ${stage}.${rel}`;
+  }
   function finishWeek(U, S, ctx2) {
     const { rint: rint2 } = rngHelpers(ctx2.rnd), wk = S.wk, w = WEEKS[wk] || {};
     Object.values(S.pl).forEach((ps) => {
@@ -10323,7 +10518,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       delete ps.hurtNow;
     });
     if (w.intl) {
-      const lbl = INTL[w.intl].comp === "6n" ? "le Tournoi des Six Nations" : "la tournée d'automne";
+      const lbl = INTL_NAME[INTL[w.intl].comp] || "la fenêtre internationale";
       S.away.forEach((k) => {
         const p = U.idx.get(k);
         if (!p) return;
@@ -10345,29 +10540,28 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       });
       if (ctx2.me) {
         const mine = S.away.filter((k) => U.idx.get(k) && U.idx.get(k).cc === ctx2.me);
-        if (mine.length && (w.intl === "aut1" || w.intl === "6n1")) say(ctx2, `${mine.length} de vos joueurs sont retenus en sélection pour ${lbl} : ${mine.map((k) => U.idx.get(k).name).join(", ")}.`, "", "club");
+        if (mine.length && /1$/.test(w.intl)) say(ctx2, `${mine.length} de vos joueurs sont retenus en sélection pour ${lbl} : ${mine.map((k) => U.idx.get(k).name).join(", ")}.`, "", "club");
       }
     }
-    ["T14", "PD2"].forEach((lg) => {
+    seasonLeagues(S).forEach((lg) => {
       const rd = roundAt(lg, wk);
       if (rd === null) return;
-      const L = S.lg[lg], n = ROUNDS_OF[lg], tbl = standings(L.codes, L.res);
+      const L = S.lg[lg], n = ROUNDS_OF[lg], tbl = standings(L.codes, L.res), f = LG_FMT[lg];
       if (rd === n - 1) {
-        const top = tbl[0], rel = tbl[n === 26 ? 13 : 15];
-        say(ctx2, `${LGNAME[lg]} : ${nm(U, top.code)} termine en tête de la phase régulière ; ${tbl.slice(0, 6).map((r) => nm(U, r.code)).join(", ")} joueront la phase finale. ${nm(U, rel.code)} ${lg === "T14" ? "descend en Pro D2" : "et " + nm(U, tbl[14].code) + " descendent en Nationale"}.`, "", "world");
-        if (ctx2.me && L.codes.includes(ctx2.me)) S.events.push({ t: "regEnd", lg, rank: tbl.findIndex((r) => r.code === ctx2.me) + 1 });
+        say(ctx2, regEndText(U, lg, tbl), "", "world");
+        if (ctx2.me && L.codes.includes(ctx2.me)) S.events.push({ t: "regEnd", lg, rank: tbl.findIndex((r) => r.code === ctx2.me) + 1, n: L.codes.length, q: f.q, stage: f.ko[0] });
       }
       if (rd === 9 || rd === 19) {
         const best = topScorer(U, S, L.codes);
         if (best) say(ctx2, `${LGNAME[lg]} : ${best.p.name} (${nm(U, best.p.cc)}) mène la course au meilleur marqueur avec ${best.t} essais après ${rd + 1} journées.`, "", "world");
       }
       if (rd === "fin") {
-        const f = (L.ko.fin || [])[0];
-        if (f) say(ctx2, `${nm(U, winner(f))} est champion de ${LGNAME[lg]} ${seasonLabel(S.yr)} (${Math.max(f.hs, f.as)}-${Math.min(f.hs, f.as)} contre ${nm(U, loser(f))}${f.et ? ", après prolongation" : ""}).`, "good", "world");
+        const fm = (L.ko.fin || [])[0];
+        if (fm) say(ctx2, `${nm(U, winner(fm))} est champion de ${LGNAME[lg]} ${seasonLabel(S.yr)} (${Math.max(fm.hs, fm.as)}-${Math.min(fm.hs, fm.as)} contre ${nm(U, loser(fm))}${fm.et ? ", après prolongation" : ""}).`, "good", "world");
       }
       if (typeof rd === "number" && rd >= 5) tbl.forEach((r) => {
-        const f = r.form.slice(-6);
-        if (f.length === 6 && f.every((x) => x === "V") && r.form.length >= 6 && (r.form.length === 6 || r.form[r.form.length - 7] !== "V")) say(ctx2, `${nm(U, r.code)} enchaîne une sixième victoire de rang en ${LGNAME[lg]}.`, "", "world");
+        const fo = r.form.slice(-6);
+        if (fo.length === 6 && fo.every((x) => x === "V") && r.form.length >= 6 && (r.form.length === 6 || r.form[r.form.length - 7] !== "V")) say(ctx2, `${nm(U, r.code)} enchaîne une sixième victoire de rang en ${LGNAME[lg]}.`, "", "world");
       });
     });
     if (w.eu) {
@@ -10394,7 +10588,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     S.wk++;
     if (S.wk >= NWEEKS) S.ph = "end";
   }
-  var natName = (code) => ({ FRA: "la France", ENG: "l'Angleterre", IRL: "l'Irlande", SCO: "l'Écosse", WAL: "le pays de Galles", ITA: "l'Italie", RSA: "l'Afrique du Sud", ARG: "l'Argentine", AUS: "l'Australie", NZL: "la Nouvelle-Zélande", FIJ: "les Fidji", JPN: "le Japon" })[code] || code;
+  var natName = (code) => ({ FRA: "la France", ENG: "l'Angleterre", IRL: "l'Irlande", SCO: "l'Écosse", WAL: "le pays de Galles", ITA: "l'Italie", RSA: "l'Afrique du Sud", ARG: "l'Argentine", AUS: "l'Australie", NZL: "la Nouvelle-Zélande", FIJ: "les Fidji", JPN: "le Japon", SAM: "les Samoa", TGA: "les Tonga" })[code] || code;
   function topScorer(U, S, codes) {
     let best = null;
     const set = new Set(codes);
@@ -10406,15 +10600,17 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     });
     return best;
   }
+  function closeLeague(S, lg) {
+    const L = S.lg[lg], tbl = standings(L.codes, L.res);
+    L.final = L.codes.slice().sort((a, b) => finalRank(tbl, L.ko, a) - finalRank(tbl, L.ko, b));
+    const f = (L.ko.fin || [])[0];
+    L.champ = f ? winner(f) : L.final[0];
+    return L;
+  }
   function endSeason(U, S, ctx2) {
     S.ph = "end";
     const { gauss } = rngHelpers(ctx2.rnd);
-    ["T14", "PD2"].forEach((lg) => {
-      const L = S.lg[lg], tbl = standings(L.codes, L.res);
-      L.final = L.codes.slice().sort((a, b) => finalRank(tbl, L.ko, a) - finalRank(tbl, L.ko, b));
-      const f = (L.ko.fin || [])[0];
-      L.champ = f ? winner(f) : L.final[0];
-    });
+    seasonLeagues(S).forEach((lg) => closeLeague(S, lg));
     const t14 = standings(S.lg.T14.codes, S.lg.T14.res), pd2 = standings(S.lg.PD2.codes, S.lg.PD2.res);
     S.rel = [t14[13].code];
     S.promo = [S.lg.PD2.champ];
@@ -10429,6 +10625,10 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     });
     const order = { T14: S.lg.T14.final.filter((c) => !S.rel.includes(c)).concat(S.promo) };
     ["URC", "PREM"].forEach((lg) => {
+      if (S.lg[lg] && S.lg[lg].final) {
+        order[lg] = S.lg[lg].final;
+        return;
+      }
       refreshLevels(U);
       order[lg] = codesOf(U, lg).map((c) => ({ c, s: U.clubs[c].lvl + gauss(0, 2.2) })).sort((a, b) => b.s - a.s).map((x) => x.c);
       S.lg[lg] = { est: order[lg] };
@@ -10442,17 +10642,19 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       const c = U.clubs[code];
       if (c) c.palm.push({ yr: S.yr, rank: 1, title });
     };
-    if (S.lg.T14.champ) add(S.lg.T14.champ, "Champion de France · Bouclier de Brennus");
-    if (S.lg.PD2.champ) add(S.lg.PD2.champ, "Champion de Pro D2");
+    seasonLeagues(S).forEach((lg) => {
+      if (S.lg[lg].champ) add(S.lg[lg].champ, CHAMP_TITLE[lg]);
+    });
     if (S.cups.CC.champ) add(S.cups.CC.champ, "Vainqueur de la Champions Cup");
     if (S.cups.CH.champ) add(S.cups.CH.champ, "Vainqueur de la Challenge Cup");
     return S;
   }
+  var OUT_T = { T14: ["Champion de France · Bouclier de Brennus", "Finaliste du Top 14", "du Top 14"], PD2: ["Champion de Pro D2 · promu en Top 14", "Finaliste de Pro D2", "de Pro D2"], URC: ["Champion d'URC", "Finaliste de l'URC", "de l'URC"], PREM: ["Champion d'Angleterre · Premiership", "Finaliste de Premiership", "de Premiership"], SRP: ["Champion du Super Rugby Pacific", "Finaliste du Super Rugby Pacific", "du Super Rugby Pacific"] };
   function myOutcome(U, S, me) {
     const lg = leagueOf(U, me), L = S.lg[lg];
     if (!L || !L.codes) return null;
-    const tbl = standings(L.codes, L.res), rank = finalRank(tbl, L.ko, me), n = L.codes.length;
-    let title = rank === 1 ? lg === "T14" ? "Champion de France · Bouclier de Brennus" : "Champion de Pro D2 · promu en Top 14" : rank === 2 ? lg === "T14" ? "Finaliste du Top 14" : "Finaliste de Pro D2" : rank <= 4 ? "Demi-finaliste" : rank <= 6 ? "Barragiste" : `${rank}e ${lg === "T14" ? "du Top 14" : "de Pro D2"}`;
+    const tbl = standings(L.codes, L.res), rank = finalRank(tbl, L.ko, me), n = L.codes.length, f = LG_FMT[lg], T = OUT_T[lg];
+    let title = rank === 1 ? T[0] : rank === 2 ? T[1] : rank <= 4 ? "Demi-finaliste" : rank <= f.q && f.ko[0] === "bar" ? "Barragiste" : rank <= f.q && f.ko[0] === "qf" ? "Quart-de-finaliste" : `${rank}e ${T[2]}`;
     const rel = (S.rel || []).includes(me), promo = (S.promo || []).includes(me), relPD2 = (S.relPD2 || []).includes(me);
     if (lg === "T14" && rank === 14) title = "Relégué en Pro D2";
     if (S.acc && (S.acc.h === me || S.acc.a === me)) title = lg === "T14" ? rel ? "Relégué après l'access-match" : "Maintenu via l'access-match" : promo ? "Promu en Top 14 via l'access-match" : "Finaliste de Pro D2, battu à l'access-match";
@@ -10471,6 +10673,14 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
     }
     return { lg, rank, n, title, rel, promo, relPD2, euro, champ: L.champ };
   }
+  function summerTests(U, yr, rnd2) {
+    const { rint: rint2 } = rngHelpers(rnd2);
+    U.pl.forEach((p) => {
+      if (!eligible(p, U.clubs[p.cc]) || rnd2() > 0.6) return;
+      p.caps = (p.caps || 0) + rint2(1, 3);
+      p.sel = (p.sel || []).concat(`été ${yr}`).slice(-8);
+    });
+  }
   function rollover(U, S, ctx2) {
     const { rint: rint2 } = rngHelpers(ctx2.rnd), yr = S.yr + 1, me = ctx2.autoMe ? null : ctx2.me;
     const log = { ret: [], gone: [], young: [], ext: [], arr: [], prog: [], down: [], last: [], deals: [] };
@@ -10485,6 +10695,7 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       }
     });
     refreshLevels(U);
+    summerTests(U, yr, ctx2.rnd);
     const keep = [];
     U.pl.forEach((p) => {
       const st2 = S.stats[p.k], ps = S.pl[p.k], cl2 = U.clubs[p.cc];
@@ -10619,6 +10830,31 @@ table.fpts.cal tr.past td .good,table.fpts.cal tr.past td .bad{color:inherit}tab
       S.wk++;
     }
     S.ph = S.wk >= NWEEKS ? "end" : "reg";
+  }
+  function addLeagues(U, S, ctx2, rnd2) {
+    const added = LEAGUES.filter((lg) => !(S.lg[lg] && S.lg[lg].codes) && codesOf(U, lg).length);
+    if (!added.length) return added;
+    added.forEach((lg) => {
+      const codes = codesOf(U, lg);
+      S.lg[lg] = { codes, fx: leagueFixtures(U, lg, codes, rnd2), res: [], ko: {} };
+    });
+    const skip = new Set(LEAGUES.filter((lg) => !added.includes(lg)).concat(["CC", "CH", "ACC"]));
+    const wk0 = S.wk, c0 = Object.assign({}, ctx2, { me: null, news: null });
+    S.wk = 0;
+    while (S.wk < wk0 && S.wk < NWEEKS) {
+      simWeek(U, S, c0, skip);
+      S.wk++;
+    }
+    S.wk = wk0;
+    S.events = [];
+    if (S.ph === "end") added.forEach((lg) => {
+      closeLeague(S, lg);
+      if (S.lg[lg].champ) {
+        const c = U.clubs[S.lg[lg].champ];
+        if (c) c.palm.push({ yr: S.yr, rank: 1, title: CHAMP_TITLE[lg] });
+      }
+    });
+    return added;
   }
 
   // .build/entry.js
@@ -12148,7 +12384,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const firstK = nat2 ? `<span><b>${ord(natTeam().rank)}</b>rang mondial</span>` : `<span class="${S.cost > FAN.budget ? "bad" : ""}"><b>${fmtM(S.cost)}</b>sur ${fmtM(FAN.budget)}</span>`;
     const title = nat2 ? `<i style="--nc:${natTeam().color}"></i>${esc(name)} <small>· sélectionneur</small>` : `<i></i>${esc(name)}`;
     const squad = `<article class="sheet fan"><div class="head"><h3>${title}</h3><div class="k">${firstK}<span><b>${S.all.length}/${FAN.size}</b>joueurs</span><span><b>${sumAvg(xvList)}</b>moy. du XV</span>${transfers}</div>
-      <div class="actions">${status}<button class="btn primary" type="button" data-act="fan-play"${S.ok && !closed && !LIVE ? "" : " disabled"}>${playLabel}</button><button class="btn" type="button" data-act="fan-auto"${locked ? " disabled" : ""} title="${locked ? "Saison en cours : l'effectif ne se change plus en bloc, seulement par transferts" : nat2 ? "Reprend la feuille de match de la nation et complète la réserve" : ""}">${nat2 ? "Reprendre la feuille de match" : "Équipe auto"}</button>${nat2 ? `<button class="btn" type="button" data-act="fan-form" title="À chaque poste, la meilleure note effective : note individuelle corrigée par la forme des trois derniers matchs et la fatigue, blessés écartés">Équipe en forme</button>` : `<button class="btn" type="button" data-act="fan-from-mine"${locked || !(Object.keys(SAVE.mine.xv).length + Object.keys(SAVE.mine.bench).length) ? " disabled" : ""} title="Recharge les 23 joueurs de l'onglet Mon équipe type dans le XV et le banc">Reprendre mon équipe type</button><button class="btn" type="button" data-act="fan-rename">Renommer</button>`}<button class="btn" type="button" data-act="fan-clear"${S.all.length && !locked ? "" : " disabled"}>Tout vider</button></div></div>
+      <div class="actions">${status}<button class="btn primary" type="button" data-act="fan-play"${S.ok && !closed && !LIVE ? "" : " disabled"}>${playLabel}</button><button class="btn" type="button" data-act="fan-auto"${locked ? " disabled" : ""} title="${locked ? "Saison en cours : l'effectif ne se change plus en bloc, seulement par transferts" : nat2 ? "Reprend la feuille de match de la nation et complète la réserve" : ""}">${nat2 ? "Reprendre la feuille de match" : "Équipe auto"}</button>${nat2 ? `<button class="btn" type="button" data-act="fan-form" title="À chaque poste, la meilleure note effective : note individuelle corrigée par la forme des trois derniers matchs et la fatigue, blessés écartés">Équipe en forme</button>` : `<button class="btn" type="button" data-act="fan-from-mine"${locked || !(Object.keys(SAVE.mine.xv).length + Object.keys(SAVE.mine.bench).length) ? " disabled" : ""} title="Recharge les 23 joueurs de l'onglet Mon équipe type dans le XV et le banc">Reprendre mon équipe type</button><button class="btn" type="button" data-act="fan-rename">Renommer</button>`}<button class="btn" type="button" data-act="fan-clear"${S.all.length && !locked ? "" : " disabled"}>Tout vider</button>${inSeason ? `<button class="btn danger" type="button" data-act="fan-new" title="Efface la saison en cours (résultats, classement, transferts) ; l'effectif et les réglages sont conservés">Abandonner la saison</button>` : ""}</div></div>
       <div class="tactics">${confSel}${sel("att", tac.att)}${sel("def", tac.def)}${sel("pack", tac.pack)}${sel("kick", tac.kick || "mixed")}<label class="tacl"><span>Capitaine</span><select data-tac="captain"><option value="">—</option>${capOpts}</select></label>${liveSel}<span class="tach">${esc(tacHelp)}</span></div>
       ${pitchHtml(slots.join(""))}
       <div class="bench"><h4>Banc (16-23)</h4><div class="list">${b.join("")}</div></div>
@@ -12521,7 +12757,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       });
     } else if (a === "fan-new") {
       const go = () => {
-        LIVE = null;
+        if (LIVE && LIVE.kind !== "club") LIVE = null;
         SAVE.fantasy.season = null;
         state.fanDay = 0;
         state.liveDay = 0;
@@ -12529,7 +12765,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
         render();
       };
       if (!season() || season().closed) go();
-      else askConfirm("Abandonner la saison en cours et repartir de zéro ?", "Abandonner").then((ok) => {
+      else askConfirm(`Abandonner la saison en cours de ${myName()}${season().day ? ` après ${season().day} journée${season().day > 1 ? "s" : ""}` : " à peine lancée"} ? Résultats, classement et transferts seront effacés ; l'effectif et les réglages restent. Irréversible.`, "Abandonner la saison").then((ok) => {
         if (ok) go();
       });
     } else if (a.startsWith("fan-day:")) {
@@ -12869,7 +13105,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     return VIZT.length;
   } };
   var CLS = "notesRugby2026.club.v1";
-  var CSV = 2;
+  var CSV = 3;
   var CS = null;
   var CP = [];
   var CU = /* @__PURE__ */ new Map();
@@ -12885,8 +13121,16 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   var srcOf = (k) => byKey.get(k) || LOCAL.get(k) || null;
   var OBJ_T14 = [["maintien", "Assurer le maintien (12e ou mieux)", (r) => r <= 12], ["top8", "Finir dans la première moitié de tableau", (r) => r <= 8], ["top6", "Se qualifier pour la phase finale (6 premiers)", (r) => r <= 6], ["demi", "Atteindre les demi-finales", (r) => r <= 4], ["finale", "Jouer la finale au Stade de France", (r) => r <= 2], ["titre", "Remporter le Bouclier de Brennus", (r) => r === 1]];
   var OBJ_PD2 = [["maintien", "Assurer le maintien en Pro D2 (14e ou mieux)", (r) => r <= 14], ["top8", "Finir dans la première moitié de tableau", (r) => r <= 8], ["top6", "Se qualifier pour la phase finale (6 premiers)", (r) => r <= 6], ["demi", "Atteindre les demi-finales", (r) => r <= 4], ["finale", "Jouer la finale de Pro D2", (r) => r <= 2], ["montee", "Retrouver le Top 14", (r, o) => !!(o && o.promo)]];
-  var OBJ = () => myLg() === "PD2" ? OBJ_PD2 : OBJ_T14;
-  var SHORT = { T14: "Top 14", PD2: "Pro D2", CC: "Champions Cup", CH: "Challenge Cup", ACC: "Access-match" };
+  var OBJ_URC = [["top12", "Finir dans les douze premiers", (r) => r <= 12], ["top8", "Se qualifier pour les quarts de finale et la Champions Cup (8 premiers)", (r) => r <= 8], ["demi", "Atteindre les demi-finales", (r) => r <= 4], ["finale", "Jouer la finale de l'URC", (r) => r <= 2], ["titre", "Remporter l'URC", (r) => r === 1]];
+  var OBJ_PREM = [["top8", "Finir dans les huit premiers (Champions Cup)", (r) => r <= 8], ["top5", "Finir dans la première moitié de tableau", (r) => r <= 5], ["demi", "Se qualifier pour les demi-finales (4 premiers)", (r) => r <= 4], ["finale", "Jouer la finale à Twickenham", (r) => r <= 2], ["titre", "Remporter la Premiership", (r) => r === 1]];
+  var OBJ_SRP = [["top8", "Finir dans les huit premiers", (r) => r <= 8], ["top6", "Se qualifier pour la phase finale (6 premiers)", (r) => r <= 6], ["demi", "Atteindre les demi-finales", (r) => r <= 4], ["finale", "Jouer la finale du Super Rugby", (r) => r <= 2], ["titre", "Remporter le Super Rugby Pacific", (r) => r === 1]];
+  var OBJ_OF = { T14: OBJ_T14, PD2: OBJ_PD2, URC: OBJ_URC, PREM: OBJ_PREM, SRP: OBJ_SRP };
+  var OBJ = () => OBJ_OF[myLg()] || OBJ_T14;
+  var firstObj = (c) => Math.min((OBJ_OF[c.lg] || OBJ_T14).length - 1, [0, 0, 0, 1, 2, 3][c.prestige] || 0);
+  var SHORT = { T14: "Top 14", PD2: "Pro D2", URC: "URC", PREM: "Premiership", SRP: "Super Rugby", CC: "Champions Cup", CH: "Challenge Cup", ACC: "Access-match" };
+  var DELG = { T14: "du Top 14", PD2: "de la Pro D2", URC: "de l'URC", PREM: "de la Premiership", SRP: "du Super Rugby" };
+  var LGRULE = { T14: "6 premiers en phase finale · 13e en access-match · 14e relégué", PD2: "6 premiers en phase finale · champion promu, finaliste en access-match · 15e et 16e relégués en Nationale", URC: "8 premiers en quarts de finale (et en Champions Cup) · pas de relégation", PREM: "4 premiers en demi-finales · 8 premiers en Champions Cup · pas de relégation", SRP: "6 premiers en phase finale (barrages chez le mieux classé) · pas de relégation" };
+  var LGCUTS = { T14: [5, 11, 12], PD2: [5, 13], URC: [7], PREM: [3, 7], SRP: [5] };
   var fmtK = (v) => v >= 1 ? fmtM(Math.round(v * 10) / 10) : `${Math.round(v * 1e3)} k€`;
   var endYear = () => CS && CS.s ? CS.s.yr + 1 : 2027;
   var myCode = () => CS && CS.club;
@@ -12955,6 +13199,18 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     CS = null;
   }
   function migrate() {
+    if ((CS.v || 1) < 2) migrateV2();
+    const U = CS.u, c0 = ctx();
+    const created = addWorld(U, DATA, CS.s ? CS.s.yr : 2026, rnd);
+    indexU(U);
+    CU = U.idx;
+    if (CS.s) {
+      const added = addLeagues(U, CS.s, c0, rnd);
+      if (added.length || created.length) news(`Le monde s'élargit : ${added.map((l) => LGNAME[l]).join(", ") || "Super Rugby Pacific"} rejoignent les compétitions suivies dans l'onglet Monde.`);
+    }
+    CS.v = CSV;
+  }
+  function migrateV2() {
     const U = CS.u, old = CS.s, yr = old ? old.yr : 2026, c0 = ctx();
     U.pl = U.pl.filter((p) => p.cc !== "PD2" && (p.cc === "FA" || U.clubs[p.cc]));
     delete U.clubs.PD2;
@@ -13003,22 +13259,23 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       CS.s = S;
     }
     CS.world = CS.world || { news: [] };
-    CS.v = CSV;
+    CS.v = 2;
     news("Le monde s'anime : Pro D2, coupes d'Europe et sélections nationales rejoignent votre carrière (onglet Monde).");
   }
   function newCareer(code) {
-    const U = freshUniverse(CLUBS, DATA, 2026, rnd);
+    const U = CS && !CS.club && CS.u ? CS.u : freshUniverse(CLUBS, DATA, 2026, rnd);
     CS = { v: CSV, club: code, sq: { xv: {}, bench: {} }, tac: Object.assign({}, DEFTAC), live: true, u: U, s: null, palm: [], news: [], world: { news: [] }, conf: 60, obj: null, fired: null, seasons: 0, mk: null };
     hydrate();
     const c = CS.u.clubs[code];
-    CS.obj = [0, 0, 0, 1, 2, 3][c.prestige] || 0;
+    CS.obj = firstObj(c);
     const cap = clubPlayers().slice().sort((a, b) => b.men - a.men)[0];
     CS.tac.captain = cap ? cap.key : null;
     CS.s = newSeason(U, 2026, defaultQual(U), rnd);
     state.clubMy = 0;
     state.liveMy = -1;
-    news(`Vous prenez les commandes de ${c.name}. Le président attend : ${OBJ()[CS.obj][1].toLowerCase()}.`);
-    news(`${c.name} disputera la ${c.euro === "CC" ? "Champions Cup" : "Challenge Cup"} cette saison, en plus du Top 14.`);
+    news(`Vous prenez les commandes de ${c.name}, en ${LGNAME[c.lg]}. Le président attend : ${OBJ()[CS.obj][1].replace(/^./, (ch) => ch.toLowerCase())}.`);
+    if (c.euro) news(`${c.name} disputera la ${SHORT[c.euro]} cette saison, en plus ${DELG[c.lg]}.`);
+    else if (c.lg === "SRP") news("Saison de Super Rugby de février à juin : l'automne sert à préparer l'effectif, pendant que vos internationaux sont en tournée.");
     saveClub();
   }
   var whenTxt = () => CS.s ? `${weekMonth(Math.min(CS.s.wk, NWEEKS - 1))} ${CS.s.wk <= 16 ? CS.s.yr : CS.s.yr + 1}` : "";
@@ -13104,15 +13361,18 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       CS.conf = Math.max(0, Math.min(100, CS.conf + dc));
       const vs = `${home ? "contre" : "chez"} ${nmOf(opp)}${m.et ? " après prolongation" : ""}`;
       if (!ko) news(`${compRound(m)} : ${my > op ? "victoire" : my === op ? "match nul" : "défaite"} ${my}-${op} ${vs}.`, my > op ? "good" : my < op ? "bad" : "");
-      else news(`${compRound(m)} : ${my > op ? "qualification" : "élimination"} ${my}-${op} face à ${nmOf(opp)}${m.et ? " après prolongation" : ""}.`, my > op ? "good" : "bad");
+      else {
+        const fin = m.rd === "fin" || m.rd === "f";
+        news(`${compRound(m)} : ${my > op ? fin ? "victoire" : "qualification" : fin ? "défaite" : "élimination"} ${my}-${op} face à ${nmOf(opp)}${m.et ? " après prolongation" : ""}.`, my > op ? "good" : "bad");
+      }
       if (m.comp === "ACC") news(my > op ? c.lg === "T14" ? "Access-match gagné : le club reste en Top 14 !" : "Access-match gagné : montée en Top 14 !" : c.lg === "T14" ? "Access-match perdu : descente en Pro D2." : "Access-match perdu : encore une saison en Pro D2.", my > op ? "good" : "bad");
       if (ko && euro && m.rd === "f" && my > op) news(`${nmOf(CS.club)} remporte la ${SHORT[m.comp]} !`, "good");
     }
     finishWeek(CS.u, s, c0);
     (s.events || []).forEach((e) => {
       if (e.t === "regEnd") {
-        const r = e.rank, n = e.lg === "T14" ? 14 : 16;
-        news(r <= 6 ? `Saison régulière terminée : ${r}${r === 1 ? "re" : "e"}, qualifié pour la phase finale.` : r >= n - 1 ? `Saison régulière terminée : ${r}e… ${r === n ? e.lg === "T14" ? "relégué en Pro D2." : "dernier de Pro D2." : e.lg === "T14" ? "access-match contre le finaliste de Pro D2." : "avant-dernier."}` : `Saison régulière terminée : ${r}e, pas de phase finale.`, r <= 6 ? "good" : r >= n - 1 ? "bad" : "");
+        const r = e.rank, n = e.n || 14, q = e.q || 6, stage = e.stage === "qf" ? "les quarts de finale" : e.stage === "demi" ? "les demi-finales" : "la phase finale", relg = e.lg === "T14" || e.lg === "PD2";
+        news(r <= q ? `Saison régulière terminée : ${r}${r === 1 ? "er" : "e"}, qualifié pour ${stage}.` : relg && r >= n - 1 ? `Saison régulière terminée : ${r}e… ${r === n ? e.lg === "T14" ? "relégué en Pro D2." : "dernier de Pro D2." : e.lg === "T14" ? "access-match contre le finaliste de Pro D2." : "avant-dernier."}` : `Saison régulière terminée : ${r}e, pas de phase finale.`, r <= q ? "good" : relg && r >= n - 1 ? "bad" : "");
       }
     });
     if (myRound() >= 10 && CS.conf <= 10 && !CS.fired) fire("La confiance du président est tombée à zéro après une série de résultats indignes du club.");
@@ -13148,7 +13408,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const exceeded = highest > CS.obj;
     CS.conf = Math.max(0, Math.min(100, CS.conf + (exceeded ? 25 : met ? 15 : -20) + (o.rel ? -15 : 0) + (o.promo ? 15 : 0)));
     const C = s.cups[c.euro], euroFee = !C ? 0 : C.champ === CS.club ? c.euro === "CC" ? 1.5 : 0.8 : (C.ko.f || []).some((x) => x.h === CS.club || x.a === CS.club) ? c.euro === "CC" ? 0.8 : 0.4 : (C.ko.sf || []).some((x) => x.h === CS.club || x.a === CS.club) ? 0.4 : (C.ko.qf || []).some((x) => x.h === CS.club || x.a === CS.club) ? 0.2 : (C.ko.r16 || []).some((x) => x.h === CS.club || x.a === CS.club) ? 0.1 : 0;
-    const fees = (o.rank === 1 ? 1 : o.rank === 2 ? 0.5 : o.rank <= 4 ? 0.3 : o.rank <= 6 ? 0.15 : 0) * (o.lg === "PD2" ? 0.4 : 1) + euroFee;
+    const fees = (o.rank === 1 ? 1 : o.rank === 2 ? 0.5 : o.rank <= 4 ? 0.3 : o.rank <= LG_FMT[o.lg].q ? 0.15 : 0) * (o.lg === "PD2" ? 0.4 : o.lg === "SRP" ? 0.6 : 1) + euroFee;
     c.cash = Math.round((c.cash + fees) * 100) / 100;
     c.palm.push({ yr: s.yr, rank: o.rank, title: s.title });
     CS.palm.unshift({ yr: s.yr, club: c.name, rank: o.rank, title: s.title, obj: obj[1], met, lg: o.lg });
@@ -13158,11 +13418,12 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     else if (!met && CS.conf < 30 && !o.promo) fire("Objectif manqué et confiance épuisée : le président vous remercie.");
     else {
       let nextObj;
+      const top = OBJ().length - 1;
       if (o.rel) nextObj = c.prestige >= 4 ? 5 : c.prestige >= 2 ? 3 : 2;
       else if (o.promo) nextObj = 0;
-      else nextObj = met ? Math.min(5, highest + (highest < 5 ? 1 : 0)) : highest < CS.obj - 1 ? Math.max(0, CS.obj - 1) : CS.obj;
+      else nextObj = met ? Math.min(top, highest + (highest < top ? 1 : 0)) : highest < CS.obj - 1 ? Math.max(0, CS.obj - 1) : CS.obj;
       const list = o.rel ? OBJ_PD2 : o.promo ? OBJ_T14 : OBJ();
-      if (nextObj !== CS.obj || o.rel || o.promo) news(`Le président revoit ses ambitions : ${list[nextObj][1].toLowerCase()}.`);
+      if (nextObj !== CS.obj || o.rel || o.promo) news(`Le président revoit ses ambitions : ${list[nextObj][1].replace(/^./, (ch) => ch.toLowerCase())}.`);
       CS.obj = nextObj;
       if (o.rel) news("Relégation : le président vous maintient dans vos fonctions pour mener la remontée.", "bad");
     }
@@ -13179,7 +13440,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     genOffers(2);
     news(`Intersaison ${CS.s.yr} : ${log.ret.length} retraite${log.ret.length > 1 ? "s" : ""}, ${log.gone.length} départ${log.gone.length > 1 ? "s" : ""}, ${log.young.length} jeunes de l'académie promus. Le mercato d'été est ouvert.`);
     if (log.last.length) news(`Dernière saison annoncée : ${log.last.join(", ")}.`);
-    news(`${c.name} jouera en ${c.lg === "T14" ? "Top 14" : "Pro D2"}${c.euro ? ` et en ${SHORT[c.euro]}` : ""} en ${seasonTxt(CS.s.yr)}.`);
+    news(`${c.name} jouera en ${SHORT[c.lg]}${c.euro ? ` et en ${SHORT[c.euro]}` : ""} en ${seasonTxt(CS.s.yr)}.`);
     saveClub();
   }
   function closeWindow(auto) {
@@ -13191,7 +13452,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       CS.u.pl = CS.u.pl.filter((p) => p.cc !== "FA");
       hydrate();
       while (clubPlayers().length < 26) {
-        const needs = clubNeeds(CS.u, CS.club), n = needs[0] || rint(1, 15), y = youthFor(myClub().prestige, rnd), p = genPlayer({ n, ovr: y.ovr, age: y.age, cc: CS.club, yr: CS.s.yr, nat: "FRA", id: nextId(CS.u) }, rnd);
+        const needs = clubNeeds(CS.u, CS.club), n = needs[0] || rint(1, 15), y = youthFor(myClub().prestige, rnd), p = genPlayer({ n, ovr: y.ovr, age: y.age, cc: CS.club, yr: CS.s.yr, nat: myClub().nat || "FRA", id: nextId(CS.u) }, rnd);
         p.pot = y.pot;
         p.tr = y.tr;
         CS.u.pl.push(p);
@@ -13391,17 +13652,29 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const best = l.slice().sort((a, b) => b.ovr - a.ovr).slice(0, 3);
     return { n: l.length, avg: avgXV(code), pay: payroll(CS.u, code), best, young: l.filter((p) => p.age <= 23).length, c };
   }
+  var LGINTRO = {
+    T14: "Quatorze clubs, 26 journées de septembre à juin, phase finale à six et finale au Stade de France ; le 14e descend en Pro D2, le 13e joue un access-match. Coupes d'Europe en décembre, janvier et au printemps.",
+    PD2: "Seize clubs, 30 journées, phase finale à six : le champion monte en Top 14, le finaliste joue l'access-match, les deux derniers descendent en Nationale. Budgets modestes, pas de coupe d'Europe : la montée est le seul horizon.",
+    URC: "Seize clubs d'Irlande, du pays de Galles, d'Écosse, d'Italie et d'Afrique du Sud, 18 journées avec derbys aller-retour, quarts de finale pour les huit premiers, finale chez le mieux classé. Pas de relégation. Coupes d'Europe pour tous.",
+    PREM: "Dix clubs anglais, 18 journées aller-retour, demi-finales pour les quatre premiers et finale à Twickenham. Pas de relégation. Coupes d'Europe pour tous ; les internationaux anglais ne sont sélectionnables qu'en Premiership.",
+    SRP: "Onze franchises de Nouvelle-Zélande, d'Australie, des Fidji et du Pacifique. Saison de février à juin : 14 matchs par franchise sur 16 week-ends, barrages pour les six premiers, finale chez le mieux classé. Pas de relégation ni de coupe d'Europe ; vos internationaux partent en Rugby Championship en septembre et en tournée en novembre."
+  };
   function chooserView() {
     if (!CS) {
       CS = { v: CSV, club: null, sq: { xv: {}, bench: {} }, tac: Object.assign({}, DEFTAC), live: true, u: freshUniverse(CLUBS, DATA, 2026, rnd), s: null, palm: [], news: [], world: { news: [] }, conf: 60, obj: 0, fired: null, seasons: 0, mk: null };
       hydrate();
     }
-    const cards = codesOf(CS.u, "T14").map((code) => {
+    const lg = LEAGUES.includes(state.pickLg) ? state.pickLg : "T14", objs = OBJ_OF[lg];
+    const tabs = `<div class="tabs subtabs" style="padding:12px 18px 0">${LEAGUES.map((l) => `<button type="button" aria-selected="${l === lg}" data-act="club-lg:${l}">${LGNAME[l]}</button>`).join("")}</div>`;
+    const codes = codesOf(CS.u, lg).sort((a, b) => CS.u.clubs[b].prestige - CS.u.clubs[a].prestige || CS.u.clubs[b].budget - CS.u.clubs[a].budget);
+    const cards = codes.map((code) => {
       const S = clubSummary(code), c = S.c;
-      return `<button class="clubcard" type="button" data-act="club-pick:${code}" style="--cc:${c.color}"><h4>${esc(c.name)}<b>${S.avg}</b></h4><div class="stars" title="Prestige">${stars(c.prestige)}</div><div class="ci">${esc(c.ville)} · ${esc(c.stade)}<br>${S.n} joueurs · masse salariale ${fmtM(Math.round(S.pay * 10) / 10)} · plafond ${fmtM(c.cap)}<br>Objectif du président : ${OBJ_T14[[0, 0, 0, 1, 2, 3][c.prestige] || 0][1].toLowerCase()}</div><div class="kp">${S.best.map((p) => `${esc(p.name)} ${p.ovr}`).join(" · ")}</div></button>`;
+      return `<button class="clubcard" type="button" data-act="club-pick:${code}" style="--cc:${c.color}"><h4>${esc(c.name)}<b>${S.avg}</b></h4><div class="stars" title="Prestige">${stars(c.prestige)}</div><div class="ci">${esc(c.ville)} · ${esc(c.stade)}<br>${S.n} joueurs · masse salariale ${fmtM(Math.round(S.pay * 10) / 10)} · plafond ${fmtM(c.cap)}${c.euro ? ` · ${SHORT[c.euro]}` : ""}<br>Objectif du président : ${objs[firstObj(c)][1].replace(/^./, (ch) => ch.toLowerCase())}</div><div class="kp">${S.best.map((p) => `${esc(p.name)} ${p.ovr}`).join(" · ")}</div></button>`;
     }).join("");
-    return `<article class="sheet fan"><div class="head"><h3><i></i>Choisissez votre club</h3><div class="k"><span><b>${Object.keys(CS.u.clubs).length}</b>clubs</span><span><b>${CP.length}</b>joueurs</span></div></div>
-      <p class="mine-note" style="padding-top:12px">Les effectifs 2026-2027 reprennent les internationaux de la base (notes identiques) et sont complétés par les joueurs du championnat, notés avec prudence. Autour de votre club, tout un monde joue : les treize autres clubs du Top 14, les seize de Pro D2, les clubs d'URC et de Premiership en coupes d'Europe, et les sélections nationales qui vous privent de vos internationaux en novembre et pendant le Tournoi. Le prestige fixe les exigences du président et l'attractivité du club sur le marché.</p>
+    return `<article class="sheet fan"><div class="head"><h3><i></i>Choisissez votre club</h3><div class="k"><span><b>${Object.keys(CS.u.clubs).length}</b>clubs</span><span><b>${CP.length}</b>joueurs</span><span><b>5</b>championnats</span></div></div>
+      ${tabs}
+      <p class="mine-note" style="padding-top:12px"><strong>${LGNAME[lg]}.</strong> ${LGINTRO[lg]}</p>
+      <p class="mine-note" style="padding-top:0">Les effectifs 2026-2027 reprennent les internationaux de la base (notes identiques), placés dans leur vrai club, et sont complétés par des joueurs générés au niveau de chaque championnat. Autour de votre club, tout le monde joue : Top 14, Pro D2, URC, Premiership et Super Rugby, les coupes d'Europe et les sélections nationales qui vous privent de vos internationaux pendant les fenêtres. Le prestige fixe les exigences du président et l'attractivité du club sur le marché ; le plafond salarial dépend du budget.</p>
       <div class="clubs-grid">${cards}</div></article>`;
   }
   var cSub = (p) => `${esc(p.nat)} · ${p.age} ans · ${p.contrat}`;
@@ -13433,8 +13706,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const sel = (k, cur) => `<label class="tacl"><span>${k === "att" ? "Attaque" : k === "def" ? "Défense" : k === "pack" ? "Avants" : "Jeu au pied"}</span><select data-ctac="${k}">${Object.keys(TAC[k]).map((v) => `<option value="${v}"${v === cur ? " selected" : ""}>${TAC[k][v][0]}</option>`).join("")}</select></label>`;
     const capOpts = clubPlayers().slice().sort((a, b2) => b2.men - a.men).map((p) => `<option value="${esc(p.key)}"${tac.captain === p.key ? " selected" : ""}>${esc(p.name)} (MEN ${p.men})</option>`).join("");
     const pay = payroll(CS.u, CS.club);
-    return `<article class="sheet fan"><div class="head"><h3><i style="background:${c.color}"></i>${esc(c.name)}<small>${c.lg === "T14" ? "Top 14" : "Pro D2"}${c.euro ? ` · ${SHORT[c.euro]}` : ""}</small></h3><div class="k"><span><b>${sumAvg(Object.values(L.xv).filter(Boolean))}</b>moy. du XV</span><span><b>${clubPlayers().length}</b>joueurs</span><span><b>${CS.conf} %</b>président</span></div>
-      <div class="actions">${status}<button class="btn primary" type="button" data-act="club-play"${S.ok && !LIVE && !CS.fired && !summer && s.ph !== "end" ? "" : " disabled"}>${playLabel}</button><button class="btn" type="button" data-act="club-auto" title="Oublie vos choix manuels : meilleure composition disponible">Compo auto</button></div></div>
+    return `<article class="sheet fan"><div class="head"><h3><i style="background:${c.color}"></i>${esc(c.name)}<small>${SHORT[c.lg]}${c.euro ? ` · ${SHORT[c.euro]}` : ""}</small></h3><div class="k"><span><b>${sumAvg(Object.values(L.xv).filter(Boolean))}</b>moy. du XV</span><span><b>${clubPlayers().length}</b>joueurs</span><span><b>${CS.conf} %</b>président</span></div>
+      <div class="actions">${status}<button class="btn primary" type="button" data-act="club-play"${S.ok && !LIVE && !CS.fired && !summer && s.ph !== "end" ? "" : " disabled"}>${playLabel}</button><button class="btn" type="button" data-act="club-auto" title="Oublie vos choix manuels : meilleure composition disponible">Compo auto</button>${CS.fired ? "" : `<button class="btn danger" type="button" data-act="club-new" title="Efface toute la carrière (saisons, palmarès, monde) pour repartir avec un nouveau club">Abandonner la carrière</button>`}</div></div>
       <div class="fin"><span><b>${fmtM(Math.round(pay * 10) / 10)}</b>masse salariale</span><span class="${pay > c.cap ? "over" : ""}"><b>${fmtM(c.cap)}</b>plafond</span><span><b>${fmtM(c.cash)}</b>trésorerie</span><span><b>${stars(c.prestige)}</b>prestige</span><span>${nextTxt}</span>${intlTxt}${endNote}</div>
       <div class="tactics">${sel("att", tac.att)}${sel("def", tac.def)}${sel("pack", tac.pack)}${sel("kick", tac.kick || "mixed")}<label class="tacl"><span>Capitaine</span><select data-ctac="captain"><option value="">—</option>${capOpts}</select></label><label class="tacl live-note" title="La simulation s'arrête à la mi-temps, pour le banc, sur les pénalités et la dernière action"><input type="checkbox" data-ctac="live"${CS.live ? " checked" : ""}> Décisions en direct</label></div>
       ${pitchHtml(slots.join(""))}
@@ -13485,7 +13758,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const lg = myLg(), tbl = myTable(), n = tbl.length;
     const next = weekFixtures(s).filter((m) => m.comp === lg);
     const sched = next.length ? `<h4 class="oth">${esc(compRound(next[0]))}</h4><ul class="sched">${next.map((m) => `<li class="${m.h === CS.club || m.a === CS.club ? "me" : ""}"><span>${esc(nmOf(m.h))}</span><b>–</b><span>${esc(nmOf(m.a))}</span></li>`).join("")}</ul>` : "";
-    return `<article class="sheet"><div class="head"><h3>${lg === "T14" ? "Top 14" : "Pro D2"} ${seasonTxt(s.yr)}</h3><span class="live-note">${lg === "T14" ? "6 premiers en phase finale · 13e en access-match · 14e relégué" : "6 premiers en phase finale · champion promu, finaliste en access-match · 15e et 16e relégués"}</span></div>${tableHtml(tbl, CS.club, lg === "T14" ? [5, 11, 12] : [5, 13], false)}${sched}</article>`;
+    return `<article class="sheet"><div class="head"><h3>${SHORT[lg]} ${seasonTxt(s.yr)}</h3><span class="live-note">${LGRULE[lg]}</span></div>${tableHtml(tbl, CS.club, LGCUTS[lg], false)}${sched}</article>`;
   }
   function awardsC(s) {
     const stt = s.stats, set = new Set(myLeague().codes), keys = Object.keys(stt).filter((k) => {
@@ -13503,7 +13776,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
         return p ? `<li class="${p.cc === CS.club ? "me" : ""}"><button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button> <span class="natc" style="--nc:${p.color}"><i></i>${esc(CS.u.clubs[p.cc] ? CS.u.clubs[p.cc].code : "")}</span><b>${fmt(v)}</b></li>` : "";
       }).join("")}</ol></div>`;
     };
-    return `<article class="sheet"><div class="head"><h3>${s.ph === "end" ? "Nuit du rugby" : "Prix individuels"}</h3><span class="live-note">Joueurs des clubs de ${myLg() === "T14" ? "Top 14" : "Pro D2"}, toutes compétitions · vos joueurs en doré</span></div><div class="awards-grid">${cats.map(col).join("")}</div></article>`;
+    return `<article class="sheet"><div class="head"><h3>${s.ph === "end" ? "Nuit du rugby" : "Prix individuels"}</h3><span class="live-note">Joueurs des clubs de ${SHORT[myLg()]}, toutes compétitions · vos joueurs en doré</span></div><div class="awards-grid">${cats.map(col).join("")}</div></article>`;
   }
   function seasonTab() {
     const s = CS.s;
@@ -13524,7 +13797,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function prezView() {
     const s = CS.s, obj = OBJ()[CS.obj], r = myRound() ? myRank() : null;
     const conf = CS.conf, mood = conf >= 75 ? "Le président est ravi." : conf >= 50 ? "Le président reste confiant." : conf >= 30 ? "Le président s'impatiente." : "Le président songe à changer d'entraîneur.";
-    return `<div class="prez"><div class="conf"><b>${conf} %</b><span>confiance</span></div><div><p><strong>Objectif ${seasonTxt(s.yr)} :</strong> ${esc(obj[1])}.</p><p>${r ? `Votre club est ${r}${r === 1 ? "er" : "e"} de ${myLg() === "T14" ? "Top 14" : "Pro D2"} après ${myRound()} journée${myRound() > 1 ? "s" : ""}. ` : ""}${mood} La confiance monte avec les victoires (surtout à l'extérieur), tombe avec les défaites à domicile ; l'objectif atteint la relance de 15 points, un objectif dépassé de 25, un échec la fait chuter de 20, une relégation de 15 de plus. Sous 10 % en cours de saison, ou sous 30 % après un objectif manqué, c'est le licenciement.</p></div></div>`;
+    return `<div class="prez"><div class="conf"><b>${conf} %</b><span>confiance</span></div><div><p><strong>Objectif ${seasonTxt(s.yr)} :</strong> ${esc(obj[1])}.</p><p>${r ? `Votre club est ${r}${r === 1 ? "er" : "e"} de ${SHORT[myLg()]} après ${myRound()} journée${myRound() > 1 ? "s" : ""}. ` : ""}${mood} La confiance monte avec les victoires (surtout à l'extérieur), tombe avec les défaites à domicile ; l'objectif atteint la relance de 15 points, un objectif dépassé de 25, un échec la fait chuter de 20, une relégation de 15 de plus. Sous 10 % en cours de saison, ou sous 30 % après un objectif manqué, c'est le licenciement.</p></div></div>`;
   }
   var evolTag = (p) => {
     const h = p.hist && p.hist.length ? p.hist[p.hist.length - 1] : null;
@@ -13583,10 +13856,10 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       const f = fee(p), w = wage(p), from = CS.u.clubs[p.cc];
       const status = p.cc === "FA" ? "libre" : freeNowOf(p) ? "fin de contrat en juin" : `sous contrat jusqu'en ${p.contrat}`;
       const can = (open2 || winterOpen()) && !CS.fired;
-      return `<tr><td class="o">${p.ovr}</td><td><button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button>${p.age <= 23 && p.pot - p.ovr >= 6 ? `<span class="tag-y">Promesse</span>` : ""}${p.sel && p.sel.length ? `<span class="tag-i">Int.</span>` : ""}</td><td>${cNatTag(p)} ${POSLONG[p.n]}</td><td class="num">${p.age}</td><td>${from ? `${esc(from.name)} <small style="color:var(--muted)">(${from.lg === "T14" ? "Top 14" : from.lg === "PD2" ? "Pro D2" : from.lg})</small>` : "Sans club"}<br><small style="color:var(--muted)">${status}</small></td><td class="num">${f ? fmtK(f) : "libre"}</td><td class="num">${fmtK(w)}</td><td><div class="acts"><button class="btn primary" type="button" data-act="club-offer:${esc(p.key)}"${can ? "" : " disabled"}>Offre</button></div></td></tr>` + offerPanel(p, "buy");
+      return `<tr><td class="o">${p.ovr}</td><td><button class="lnk" type="button" data-id="${p._id}">${esc(p.name)}</button>${p.age <= 23 && p.pot - p.ovr >= 6 ? `<span class="tag-y">Promesse</span>` : ""}${p.sel && p.sel.length ? `<span class="tag-i">Int.</span>` : ""}</td><td>${cNatTag(p)} ${POSLONG[p.n]}</td><td class="num">${p.age}</td><td>${from ? `${esc(from.name)} <small style="color:var(--muted)">(${SHORT[from.lg] || from.lg})</small>` : "Sans club"}<br><small style="color:var(--muted)">${status}</small></td><td class="num">${f ? fmtK(f) : "libre"}</td><td class="num">${fmtK(w)}</td><td><div class="acts"><button class="btn primary" type="button" data-act="club-offer:${esc(p.key)}"${can ? "" : " disabled"}>Offre</button></div></td></tr>` + offerPanel(p, "buy");
     }).join("");
     const posSel = `<select data-cf="pos"><option value="all">Tous les postes</option>${Object.keys(GROUP).map((g) => `<option value="${g}"${(state.mkPos || "all") === g ? " selected" : ""}>${GROUPNAME[g]}</option>`).join("")}</select>`;
-    const lgSel = `<select data-cf="lg">${[["all", "Tous les clubs"], ["FA", "Agents libres"], ["T14", "Top 14"], ["PD2", "Pro D2"], ["URC", "URC"], ["PREM", "Premiership"]].map(([v, l]) => `<option value="${v}"${(state.mkLg || "all") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+    const lgSel = `<select data-cf="lg">${[["all", "Tous les clubs"], ["FA", "Agents libres"], ["T14", "Top 14"], ["PD2", "Pro D2"], ["URC", "URC"], ["PREM", "Premiership"], ["SRP", "Super Rugby"]].map(([v, l]) => `<option value="${v}"${(state.mkLg || "all") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     const sortSel = `<select data-cf="sort">${[["free", "Libres d'abord"], ["ovr", "Tri : note"], ["fee", "Tri : indemnité"], ["age", "Tri : âge"]].map(([v, l]) => `<option value="${v}"${(state.mkSort || "free") === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
     const log = (CS.mk ? CS.mk.log : s.log).slice(0, 8);
     return `<article class="sheet fan"><div class="head"><h3><i></i>Mercato</h3><div class="k"><span class="${pay > c.cap ? "bad" : ""}"><b>${fmtM(Math.round(pay * 10) / 10)}</b>sur ${fmtM(c.cap)}</span><span><b>${fmtM(c.cash)}</b>trésorerie</span><span><b>${clubPlayers().length}</b>joueurs</span></div></div>
@@ -13601,16 +13874,16 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function careerTab() {
     const c = myClub();
     const palm = CS.palm.length ? `<ul class="palm">${CS.palm.map((x) => `<li><b>${seasonTxt(x.yr)}</b> ${esc(x.title)} <span>· objectif « ${esc(x.obj)} » ${x.met ? "atteint" : "manqué"}</span></li>`).join("")}</ul>` : `<p class="mine-note">Aucune saison terminée.</p>`;
-    const champs = Object.values(CS.u.clubs).flatMap((cl2) => cl2.palm.filter((x) => /Bouclier/.test(x.title)).map((x) => `${seasonTxt(x.yr)} : ${cl2.name}`));
+    const champs = Object.values(CS.u.clubs).flatMap((cl2) => cl2.palm.filter((x) => x.title === CHAMP_TITLE[myLg()]).map((x) => `${seasonTxt(x.yr)} : ${cl2.name}`)).sort();
     const newsHtml = CS.news.length ? `<ul class="news">${CS.news.slice(0, 40).map((n) => `<li class="${n.c}"><span class="d" title="${esc(n.d)}">${esc(n.j || n.d)}</span><span>${esc(n.t)}</span></li>`).join("")}</ul>` : "";
     return `<article class="sheet fan"><div class="head"><h3><i style="background:${c.color}"></i>Carrière · ${esc(c.name)}</h3><div class="k"><span><b>${CS.seasons}</b>saison${CS.seasons > 1 ? "s" : ""}</span><span><b>${CS.palm.filter((x) => x.rank === 1 && x.lg !== "PD2").length}</b>titre${CS.palm.filter((x) => x.rank === 1 && x.lg !== "PD2").length > 1 ? "s" : ""}</span><span><b>${CS.conf} %</b>confiance</span></div><div class="actions"><button class="btn" type="button" data-act="club-new">Nouvelle carrière</button></div></div>
       ${prezView()}
       <div class="head" style="border-top:1px solid var(--line-solid)"><h3>Palmarès</h3></div>${palm}
-      ${champs.length ? `<p class="mine-note">Champions de France : ${champs.map(esc).join(" · ")}.</p>` : ""}
+      ${champs.length ? `<p class="mine-note">Champions de ${SHORT[myLg()]} : ${champs.map(esc).join(" · ")}.</p>` : ""}
       <div class="head" style="border-top:1px solid var(--line-solid)"><h3>Journal du club</h3></div>${newsHtml}
       <details class="fan-intro" style="margin:0 18px 18px"><summary>Règles du mode Club</summary>
-        <p><strong>Saison.</strong> Trente-neuf week-ends de septembre à juin. Top 14 : 26 journées, 4 points par victoire, 2 par nul, bonus offensif à trois essais d'écart, bonus défensif pour une défaite de cinq points ou moins ; les six premiers jouent barrages, demi-finales et finale au Stade de France ; le 14e descend, le 13e joue un access-match contre le finaliste de Pro D2. Pro D2 : 30 journées, même phase finale, le champion monte, le finaliste joue l'access-match, les deux derniers descendent en Nationale. Les coupes d'Europe (Champions Cup pour les huit premiers de chaque ligue, Challenge Cup pour les autres) s'intercalent en décembre, janvier et au printemps : quatre journées de poule puis huitièmes, quarts, demi-finales et finale, contre les clubs d'URC et de Premiership.</p>
-        <p><strong>Sélections.</strong> En novembre (tournée d'automne) et de février à mars (Tournoi des Six Nations), les internationaux sont retenus par leur nation et manquent à leur club, le vôtre comme ceux des adversaires ; ils reviennent fatigués, parfois blessés. La fiche d'un joueur garde la trace de ses sélections.</p>
+        <p><strong>Saison.</strong> Trente-neuf week-ends de septembre à juin. Partout : 4 points par victoire, 2 par nul, bonus offensif à trois essais d'écart, bonus défensif pour une défaite de cinq points ou moins. Top 14 : 26 journées, les six premiers jouent barrages, demi-finales et finale au Stade de France ; le 14e descend, le 13e joue un access-match contre le finaliste de Pro D2. Pro D2 : 30 journées, même phase finale, le champion monte, le finaliste joue l'access-match, les deux derniers descendent en Nationale. URC : 18 journées (derbys aller-retour), quarts de finale pour les huit premiers, demi-finales et finale chez le mieux classé, pas de relégation. Premiership : 18 journées, demi-finales pour les quatre premiers, finale à Twickenham, pas de relégation. Super Rugby Pacific : saison de février à juin, 14 matchs par franchise, barrages pour les six premiers, demi-finales et finale chez le mieux classé. Les coupes d'Europe (Champions Cup pour les huit premiers du Top 14, de l'URC et de la Premiership, Challenge Cup pour les autres) s'intercalent en décembre, janvier et au printemps : quatre journées de poule puis huitièmes, quarts, demi-finales et finale.</p>
+        <p><strong>Sélections.</strong> En septembre (Rugby Championship, pour les Sud-Africains, Argentins, Néo-Zélandais et Australiens), en novembre (tournée d'automne, toutes les nations) et de février à mars (Tournoi des Six Nations), les internationaux sont retenus par leur nation et manquent à leur club, le vôtre comme ceux des adversaires ; ils reviennent fatigués, parfois blessés. Les tests de juillet se jouent hors saison. La fiche d'un joueur garde la trace de ses sélections.</p>
         <p><strong>Carrière.</strong> À l'intersaison, chaque joueur prend un an : progression avant 26 ans (vers un potentiel caché), déclin après 31, retraites à partir de 33-34 ans. Les contrats arrivés à terme libèrent les joueurs ; chaque club voit arriver deux ou trois jeunes de l'académie. Le président fixe un objectif qui monte quand il est atteint ; une relégation ne vous coûte votre poste que si la confiance est épuisée : vous pouvez mener la remontée depuis la Pro D2.</p>
         <p><strong>Mercato.</strong> Deux fenêtres : l'été (arrivées immédiates) et novembre-décembre (signatures pour juin). Les autres clubs ont un budget, des besoins et une stratégie : ils recrutent et vendent entre eux, vous adressent des offres pour vos joueurs et prolongent ou laissent partir les leurs. Refuser l'offre d'un plus grand club peut démoraliser le joueur.</p></details></article>`;
   }
@@ -13622,7 +13895,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     return bar + (tab === "effectif" ? squadTab() : tab === "mercato" ? mercatoTab() : tab === "carriere" ? careerTab() : tab === "monde" ? worldView() : seasonTab());
   }
   function clubStatusLine() {
-    if (!CS || !CS.club) return "Choisissez votre club du Top 14";
+    if (!CS || !CS.club) return "Choisissez votre club : Top 14, Pro D2, URC, Premiership ou Super Rugby";
     const s = CS.s;
     if (!s) return `${clubName()} · saison à lancer`;
     if (CS.mk) return `${clubName()} · mercato ouvert`;
@@ -13640,7 +13913,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const c = CS.u.clubs[p.cc];
     $("dlgName").textContent = p.name;
     $("dlgAv").innerHTML = avatar(p, 84);
-    $("dlgMeta").textContent = `${POSLONG[p.n]} (n°${p.n}) · ${c ? c.name : "sans club"}${c ? ` (${c.lg === "T14" ? "Top 14" : c.lg === "PD2" ? "Pro D2" : c.lg})` : ""} · ${p.nat} · ${p.age} ans · contrat jusqu'en ${p.contrat} · ${fmtK(wage(p))} par saison · ${tierName[tier(p.ovr)]}${p.caps ? ` · ${p.caps} sélection${p.caps > 1 ? "s" : ""}` : ""}`;
+    $("dlgMeta").textContent = `${POSLONG[p.n]} (n°${p.n}) · ${c ? c.name : "sans club"}${c ? ` (${SHORT[c.lg] || c.lg})` : ""} · ${p.nat} · ${p.age} ans · contrat jusqu'en ${p.contrat} · ${fmtK(wage(p))} par saison · ${tierName[tier(p.ovr)]}${p.caps ? ` · ${p.caps} sélection${p.caps > 1 ? "s" : ""}` : ""}`;
     $("dlgOvr").textContent = p.ovr;
     $("dlgHl").textContent = p.hl;
     $("dlgBars").innerHTML = STATKEYS.map(([k, l]) => `<div class="bar"><div class="lab"><span>${l}</span><span>${p[k]}</span></div><div class="trk"><i style="width:${p[k]}%"></i></div></div>`).join("") + `<h4 class="spec-h">Compétences de poste</h4>` + spec(p).map((x) => `<div class="bar spec-bar"><div class="lab"><span>${x.l} · ${x.name}${x.manual ? "" : " <small>(dérivée du profil)</small>"}</span><span>${x.v}</span></div><div class="trk"><i style="width:${x.v}%"></i></div></div>`).join("");
@@ -13665,6 +13938,11 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     if (a.startsWith("club-pick:")) {
       newCareer(a.slice(10));
       state.clubTab = "saison";
+      render();
+      return;
+    }
+    if (a.startsWith("club-lg:")) {
+      state.pickLg = a.slice(8);
       render();
       return;
     }
@@ -13722,7 +14000,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     } else if (a.startsWith("world-")) worldAct(a);
     else if (a === "club-new") {
       const go = () => {
-        LIVE = null;
+        if (LIVE && LIVE.kind === "club") LIVE = null;
         CS = null;
         try {
           localStorage.removeItem(CLS);
@@ -13732,7 +14010,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
         render();
       };
       if (!CS.club || CS.fired || CS.s && CS.s.ph === "end" && !CS.seasons) go();
-      else askConfirm("Abandonner cette carrière et repartir de zéro ?", "Abandonner").then((ok) => {
+      else askConfirm(`Abandonner votre carrière à ${clubName()} (${CS.seasons ? `${CS.seasons} saison${CS.seasons > 1 ? "s" : ""} jouée${CS.seasons > 1 ? "s" : ""}, ` : ""}saison ${seasonTxt(CS.s.yr)} en cours) ? Toute la sauvegarde du mode Club sera effacée, y compris le palmarès et le monde autour. Irréversible.`, "Abandonner la carrière").then((ok) => {
         if (ok) go();
       });
     }
@@ -13773,24 +14051,26 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     }
   });
   loadClub();
-  var LGLABEL = { T14: "Top 14", PD2: "Pro D2", URC: "URC", PREM: "Premiership" };
+  var LGLABEL = { T14: "Top 14", PD2: "Pro D2", URC: "URC", PREM: "Premiership", SRP: "Super Rugby" };
   var scoreLi = (m) => `<li${m.h === CS.club || m.a === CS.club ? ' class="me"' : ""}><span>${esc(nmOf(m.h))}</span><b>${m.hs !== void 0 ? `${m.hs} – ${m.as}` : "–"}</b><span>${esc(nmOf(m.a))}</span>${m.et ? `<small style="grid-column:1/-1;color:var(--muted);text-align:center">après prolongation</small>` : ""}</li>`;
   var koBlock = (title, list) => list && list.length ? `<div class="stage"><h5>${title}</h5><ul class="others">${list.map(scoreLi).join("")}</ul></div>` : "";
   function worldView() {
     const sub = state.worldTab || myLg();
-    const tabs = [["T14", "Top 14"], ["PD2", "Pro D2"], ["CC", "Champions Cup"], ["CH", "Challenge Cup"], ["cal", "Calendrier"], ["news", "Actualités"], ["clubs", "Clubs"], ["sel", "Sélections"]];
+    const lgs = seasonLeagues(CS.s);
+    const tabs = lgs.map((lg) => [lg, LGLABEL[lg]]).concat([["CC", "Champions Cup"], ["CH", "Challenge Cup"], ["cal", "Calendrier"], ["news", "Actualités"], ["clubs", "Clubs"], ["sel", "Sélections"]]);
     const bar = `<div class="tabs subtabs">${tabs.map(([k, l]) => `<button type="button" aria-selected="${sub === k}" data-act="world-tab:${k}">${l}</button>`).join("")}</div>`;
-    const body = sub === "T14" || sub === "PD2" ? leagueView(sub) : sub === "CC" || sub === "CH" ? cupView(sub) : sub === "cal" ? calView() : sub === "news" ? newsView() : sub === "clubs" ? clubFiche() : selView();
+    const body = lgs.includes(sub) ? leagueView(sub) : sub === "CC" || sub === "CH" ? cupView(sub) : sub === "cal" ? calView() : sub === "news" ? newsView() : sub === "clubs" ? clubFiche() : selView();
     return bar + body;
   }
   function leagueView(lg) {
-    const s = CS.s, L = s.lg[lg], tbl = tableOf(s, lg), n = L.codes.length;
+    const s = CS.s, L = s.lg[lg], tbl = tableOf(s, lg), f = LG_FMT[lg];
     const next = weekFixtures(s).filter((m) => m.comp === lg);
     const sched = next.length ? `<h4 class="oth">${esc(compRound(next[0]))}</h4><ul class="sched">${next.map((m) => `<li class="${m.h === CS.club || m.a === CS.club ? "me" : ""}"><span>${esc(nmOf(m.h))}</span><b>–</b><span>${esc(nmOf(m.a))}</span></li>`).join("")}</ul>` : "";
-    const ko = L.ko.bar || L.ko.demi || L.ko.fin ? `<div class="bracket">${koBlock("Barrages", L.ko.bar)}${koBlock("Demi-finales", L.ko.demi)}${koBlock(lg === "T14" ? "Finale · Stade de France" : "Finale", L.ko.fin)}</div>` : "";
+    const ko = f.ko.some((st2) => L.ko[st2]) ? `<div class="bracket">${f.ko.map((st2) => koBlock(roundLabel(lg, st2), L.ko[st2])).join("")}</div>` : "";
     const acc = lg === "T14" && s.acc ? `<div class="bracket">${koBlock("Access-match Top 14 / Pro D2", [s.acc])}</div>` : "";
     const played = L.res.filter((d) => d && d.length).length;
-    return `<article class="sheet"><div class="head"><h3>${LGLABEL[lg]} ${seasonTxt(s.yr)}</h3><span class="live-note">${played} journée${played > 1 ? "s" : ""} sur ${n === 14 ? 26 : 30} · ${lg === "T14" ? "6 premiers en phase finale · 13e en access-match · 14e relégué" : "6 premiers en phase finale · champion promu, finaliste en access-match · 15e et 16e relégués en Nationale"}</span></div>${tableHtml(tbl, CS.club, lg === "T14" ? [5, 11, 12] : [5, 13], true)}${ko}${acc}${sched}</article>`;
+    const srp = lg === "SRP" ? " · saison de février à juin, 14 matchs par franchise" : "";
+    return `<article class="sheet"><div class="head"><h3>${LGLABEL[lg]} ${seasonTxt(s.yr)}</h3><span class="live-note">${played} journée${played > 1 ? "s" : ""} sur ${ROUNDS_OF[lg]}${srp} · ${LGRULE[lg]}</span></div>${tableHtml(tbl, CS.club, LGCUTS[lg], true)}${ko}${acc}${sched}</article>`;
   }
   function cupView(comp) {
     const s = CS.s, C = s.cups[comp], me = CS.club, inIt = C.pools.some((p) => p.some((t) => t.code === me)) || (C.seeds || []).includes(me);
@@ -13815,7 +14095,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       let mine = done.find((m) => m.wk === wk) || null;
       if (!mine && wk >= s.wk) {
         const w = WEEKS[wk];
-        ["T14", "PD2"].forEach((lg) => {
+        seasonLeagues(s).forEach((lg) => {
           const rd = roundAt(lg, wk);
           if (rd === null || typeof rd !== "number" || !s.lg[lg].codes.includes(me)) return;
           const pair = (s.lg[lg].fx[rd] || []).find(([h, a]) => h === me || a === me);
@@ -13829,7 +14109,8 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
             if (m) mine = { comp, rd: i, h: m.h, a: m.a, future: true };
           }
         }
-        if (!mine && (w.eu && w.eu[0] !== "p" && myClub().euro || w.t14 !== void 0 && typeof w.t14 !== "number" && myLg() === "T14" || w.pd2 !== void 0 && typeof w.pd2 !== "number" && myLg() === "PD2" || w.acc)) mine = { maybe: true, label: w.acc && !w.t14 ? "Access-match (selon classement)" : "Selon qualification" };
+        const myKo = w[LGKEY[myLg()]], relg = myLg() === "T14" || myLg() === "PD2";
+        if (!mine && (w.eu && w.eu[0] !== "p" && myClub().euro || myKo !== void 0 && typeof myKo !== "number" || w.acc && relg)) mine = { maybe: true, label: w.acc && myKo === void 0 ? "Access-match (selon classement)" : "Selon qualification" };
       }
       out.push({ wk, ws, mine });
     }
@@ -13849,7 +14130,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       }
       return `<tr class="${now ? "now" : past ? "past" : ""}"><td>${esc(ws.m)}<br><small style="color:var(--muted)">semaine ${wk + 1}</small></td><td>${ws.items.map((it) => `<span class="cal-it">${esc(it.label)}</span>`).join("")}</td><td>${ws.intl ? `<span class="intl-tag">${esc(ws.intl.label)}</span>` : ""}</td><td>${my}</td></tr>`;
     }).join("");
-    return `<article class="sheet"><div class="head"><h3>Calendrier ${seasonTxt(s.yr)}</h3><span class="live-note">39 week-ends de septembre à juin · votre semaine en doré</span></div><div class="table-wrap"><table class="fpts cal"><thead><tr><th>Mois</th><th>Au programme</th><th>Sélections</th><th>${esc(clubName())}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mine-note">Pendant les fenêtres internationales, les championnats continuent (« doublons ») sans les internationaux ; les coupes d'Europe ne se jouent jamais le même week-end que le Top 14. La Pro D2 joue aussi pendant les week-ends européens.</p></article>`;
+    return `<article class="sheet"><div class="head"><h3>Calendrier ${seasonTxt(s.yr)}</h3><span class="live-note">39 week-ends de septembre à juin · votre semaine en doré</span></div><div class="table-wrap"><table class="fpts cal"><thead><tr><th>Mois</th><th>Au programme</th><th>Sélections</th><th>${esc(clubName())}</th></tr></thead><tbody>${rows}</tbody></table></div><p class="mine-note">Pendant les fenêtres internationales, les championnats continuent (« doublons ») sans les internationaux ; les coupes d'Europe ne se jouent jamais le même week-end que le Top 14, l'URC ou la Premiership. La Pro D2 et le Super Rugby (de février à juin) jouent aussi pendant les week-ends européens.</p></article>`;
   }
   function newsView() {
     const list = CS.world && CS.world.news || [];
@@ -13859,11 +14140,11 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function clubFiche() {
     const s = CS.s, code = state.worldClub && CS.u.clubs[state.worldClub] ? state.worldClub : codesOf(CS.u, "T14").find((c2) => c2 !== CS.club), c = CS.u.clubs[code];
     if (!c) return "";
-    const groups = ["T14", "PD2", "URC", "PREM"].map((lg) => `<optgroup label="${LGLABEL[lg]}">${codesOf(CS.u, lg).sort((a, b) => nmOf(a).localeCompare(nmOf(b))).map((k) => `<option value="${k}"${k === code ? " selected" : ""}>${esc(nmOf(k))}</option>`).join("")}</optgroup>`).join("");
+    const groups = LEAGUES.filter((lg) => codesOf(CS.u, lg).length).map((lg) => `<optgroup label="${LGLABEL[lg]}">${codesOf(CS.u, lg).sort((a, b) => nmOf(a).localeCompare(nmOf(b))).map((k) => `<option value="${k}"${k === code ? " selected" : ""}>${esc(nmOf(k))}</option>`).join("")}</optgroup>`).join("");
     const sel = `<select data-cf="club">${groups}</select>`;
     const S = clubSummary(code), list = CP.filter((p) => p.cc === code).slice().sort((a, b) => a.n - b.n || b.ovr - a.ovr);
     const form = formOf(s, code, 6), tbl = s.lg[c.lg] && s.lg[c.lg].codes ? tableOf(s, c.lg) : null, rank = tbl ? tbl.findIndex((r) => r.code === code) + 1 : 0;
-    const euro = c.euro ? (() => {
+    const euro = c.lg === "SRP" ? "Super Rugby : pas de coupe d'Europe" : c.euro ? (() => {
       const C = s.cups[c.euro];
       const st2 = C.champ === code ? "vainqueur" : ["f", "sf", "qf", "r16"].find((k) => (C.ko[k] || []).some((m) => m.h === code || m.a === code));
       return `${SHORT[c.euro]}${st2 ? ` · ${st2 === "vainqueur" ? "vainqueur" : roundLabel(c.euro, st2).toLowerCase()}` : C.seeds ? C.seeds.includes(code) ? " · qualifié pour les huitièmes" : " · éliminé en poule" : " · phase de poules"}`;
@@ -13893,7 +14174,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
       return `<div class="selnat"><h5><span class="natc" style="--nc:${t.color}"><i></i></span> ${esc(t.team)} <small>${list.length} joueurs${list.filter((p) => p.cc === CS.club).length ? ` · ${list.filter((p) => p.cc === CS.club).length} de ${esc(clubName())}` : ""}</small></h5><p>${names}</p></div>`;
     }).join("");
     return `<article class="sheet"><div class="head"><h3>Sélections nationales</h3><span class="live-note">${live ? esc(w.label) : `Hors fenêtre · groupes probables${nextIntl ? ` · prochaine fenêtre : ${esc(nextIntl)}` : ""}`}</span></div>
-      <p class="mine-note" style="padding-top:12px">${live ? "Ces joueurs sont retenus par leur nation cette semaine et manquent à leur club." : "Les internationaux encore au niveau (sélectionnés en 2026) et les joueurs devenus incontournables sont appelés pendant la tournée d'automne (toutes les nations) et le Tournoi des Six Nations ; les Anglais qui jouent hors d'Angleterre ne sont pas sélectionnables. Vos joueurs sont en doré."}</p>
+      <p class="mine-note" style="padding-top:12px">${live ? "Ces joueurs sont retenus par leur nation cette semaine et manquent à leur club." : "Les internationaux encore au niveau (sélectionnés en 2026) et les joueurs devenus incontournables sont appelés pendant le Rugby Championship en septembre (Afrique du Sud, Argentine, Nouvelle-Zélande, Australie), la tournée d'automne (toutes les nations) et le Tournoi des Six Nations ; les Anglais qui jouent hors d'Angleterre et les Néo-Zélandais qui jouent hors du Super Rugby ne sont pas sélectionnables. Vos joueurs sont en doré."}</p>
       <div class="selgrid">${blocks || `<p class="mine-note">Aucun international dans l'univers.</p>`}</div></article>`;
   }
   function worldAct(a) {
@@ -15017,7 +15298,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
     const seTxt = (s) => s.closed ? "saison terminée" : `${roundLabel2(s, s.day + 1).replace(/^./, (c) => c.toLowerCase())} à venir · ${myConfRank(s)}${myConfRank(s) === 1 ? "re" : "e"} de sa conférence`;
     const natSt = nat2 ? se ? `${natTeam().team} · ${seTxt(se)}` : `${natTeam().team} · saison à lancer` : se && !se.closed ? `Saison fantasy en cours · ${natTeam().team} en attente` : `Dernière nation : ${natTeam().team}`;
     const fanSt = !nat2 ? se ? `${SAVE.fantasy.name} · ${seTxt(se)}` : `${SAVE.fantasy.name} · ${fmtM(fanStatus().cost)} engagés · saison à lancer` : se && !se.closed ? `Saison sélectionneur en cours · ${SAVE.fantasy.name} en attente` : `${SAVE.fantasy.name} · ${fmtM(fanStatus().cost)} engagés`;
-    let clubSt = "Choisissez votre club du Top 14";
+    let clubSt = "Choisissez votre club : Top 14, Pro D2, URC, Premiership ou Super Rugby";
     try {
       if (typeof CS !== "undefined" && CS && CS.club) clubSt = clubStatusLine();
     } catch (e) {
@@ -15027,7 +15308,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   function hubView() {
     const st2 = modeStatus();
     const card2 = (k, ic, title, pitch, s, cta) => `<button class="mode ${k}" type="button" data-nav="${k}"><span class="ic">${ic}</span><h3>${title}</h3><p>${pitch}</p><span class="st"><span>${esc(s)}</span><span class="cta">${cta}</span></span></button>`;
-    return card2("nation", "🏉", "Sélectionneur national", "Prenez une nation avec son seul vivier, sans budget. Composez selon la forme, décidez en direct, visez l'objectif que son rang mondial impose.", st2.nation, st2.natLive ? "Reprendre" : "Jouer") + card2("fantasy", "⭐", "Équipe fantasy", "Recrutez trente joueurs des douze nations avec 165 M€, choisissez votre conférence et disputez la Nations Championship. Duels, draft entre amis et trophées.", st2.fantasy, st2.fanLive ? "Reprendre" : "Jouer") + card2("club", "🏟️", "Carrière en club", "Dirigez un club du Top 14 dans un monde vivant : Pro D2, coupes d'Europe, sélections, mercato entre clubs, académie et un président exigeant, saison après saison.", st2.club, "Jouer");
+    return card2("nation", "🏉", "Sélectionneur national", "Prenez une nation avec son seul vivier, sans budget. Composez selon la forme, décidez en direct, visez l'objectif que son rang mondial impose.", st2.nation, st2.natLive ? "Reprendre" : "Jouer") + card2("fantasy", "⭐", "Équipe fantasy", "Recrutez trente joueurs des douze nations avec 165 M€, choisissez votre conférence et disputez la Nations Championship. Duels, draft entre amis et trophées.", st2.fantasy, st2.fanLive ? "Reprendre" : "Jouer") + card2("club", "🏟️", "Carrière en club", "Dirigez un club de Top 14, de Pro D2, d'URC, de Premiership ou une franchise de Super Rugby dans un monde vivant : cinq championnats, coupes d'Europe, sélections, mercato entre clubs, académie et un président exigeant, saison après saison.", st2.club, "Jouer");
   }
   var LASTK = "notesRugby2026.last";
   function rememberLast(mode) {
@@ -15213,7 +15494,7 @@ Moyenne du XV : ${sumAvg(Object.values(L.xv).filter(Boolean))}`;
   LIGHTQ.addEventListener("change", applyTheme);
   applyTheme();
   var OB = [
-    ["🏉", "Trois façons de jouer", "Sélectionneur national, équipe fantasy à budget ou carrière dans un club du Top 14 : chaque mode se joue avec les notes 2026 de 580 internationaux."],
+    ["🏉", "Trois façons de jouer", "Sélectionneur national, équipe fantasy à budget ou carrière dans un club de Top 14, de Pro D2, d'URC, de Premiership ou de Super Rugby : chaque mode se joue avec les notes 2026 de 580 internationaux."],
     ["🎙️", "Vos décisions comptent", "Composez selon la forme, puis décidez en direct : plan de jeu, remplacements, pénalité à tenter ou pénaltouche. Le staff conseille, vous tranchez."],
     ["📱", "Tout reste chez vous", "Équipes et saisons sont sauvegardées dans ce navigateur. Sur téléphone, ajoutez la page à l'écran d'accueil pour la retrouver comme une application."]
   ];
